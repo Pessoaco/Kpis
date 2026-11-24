@@ -19,7 +19,7 @@
     --good-bg:#e9f7e9; --good-edge:#9bd89b;
     --critical-bg:#fbeaea; --critical-edge:#e9a3a3;
     --bnz-bg:#e3edf7; --bnz-ink:#1f4e8a; --bnz-edge:#2a78d6;
-    --ciaplac-bg:#fbe9de; --ciaplac-ink:#8a3f1f; --ciaplac-edge:#eb6834;
+    --ciaplac-bg:#fbe9de; --ciaplac-ink:#8a3f1f; --ciaplac-edge:#eb6834; --bb-edge:#6b7280;
     --shadow:0 1px 2px rgba(11,11,11,.05),0 4px 14px rgba(11,11,11,.045);
     --radius:9px;
   }
@@ -30,7 +30,7 @@
     --good-bg:#132414; --good-edge:#2c5c2e;
     --critical-bg:#2c1414; --critical-edge:#6e2c2c;
     --bnz-bg:#12233a; --bnz-ink:#7fb2e8; --bnz-edge:#3987e5;
-    --ciaplac-bg:#3a1f12; --ciaplac-ink:#f0a97f; --ciaplac-edge:#d95926;
+    --ciaplac-bg:#3a1f12; --ciaplac-ink:#f0a97f; --ciaplac-edge:#d95926; --bb-edge:#7a8494;
     --shadow:0 1px 2px rgba(0,0,0,.32),0 5px 16px rgba(0,0,0,.26);
   }}
   :root[data-theme="dark"]{
@@ -40,7 +40,7 @@
     --good-bg:#132414; --good-edge:#2c5c2e;
     --critical-bg:#2c1414; --critical-edge:#6e2c2c;
     --bnz-bg:#12233a; --bnz-ink:#7fb2e8; --bnz-edge:#3987e5;
-    --ciaplac-bg:#3a1f12; --ciaplac-ink:#f0a97f; --ciaplac-edge:#d95926;
+    --ciaplac-bg:#3a1f12; --ciaplac-ink:#f0a97f; --ciaplac-edge:#d95926; --bb-edge:#7a8494;
     --shadow:0 1px 2px rgba(0,0,0,.32),0 5px 16px rgba(0,0,0,.26);
   }
   *{box-sizing:border-box}
@@ -66,8 +66,9 @@
   .seg button.on{background:var(--series-previsto);color:#fff}
   .seg.empresa button.on{color:#fff}
   .seg.empresa button[data-emp=""].on{background:var(--series-previsto)}
-  .seg.empresa button[data-emp="CIAPLAC"].on{background:var(--ciaplac-edge)}
-  .seg.empresa button[data-emp="BNZ METAIS"].on{background:var(--bnz-edge)}
+  .seg.empresa button.on{background:var(--emp-cor,var(--series-previsto))}
+
+
   .statusbar{font-size:.72rem;color:var(--ink-faint);margin-left:auto}
   .busca-cliente{font:inherit;font-size:.76rem;padding:6px 12px;border:1px solid var(--hair);border-radius:8px;background:var(--surface);color:var(--ink);min-width:280px}
   .btn-imprimir-icone{font-size:1.05rem;line-height:1;padding:5px 9px;border:1px solid var(--hair);border-radius:7px;background:var(--surface);cursor:pointer}
@@ -172,7 +173,7 @@
        estão selecionados no papel, só a busca e o "atualizando..." não fazem sentido no PDF */
     .busca-cliente,.statusbar,.btn-imprimir-icone{display:none!important}
     /* relatório pra diretoria de UMA representada não pode nem mostrar que existe outra — só o
-       botão já selecionado (CIAPLAC ou BNZ) aparece impresso; os outros (e "Total") somem */
+       botão já selecionado (BB, BNZ ou CIAPLAC) aparece impresso; os outros (e "Total") somem */
     .seg.empresa button:not(.on){display:none!important}
     section.card{box-shadow:none;border:1px solid #ccc}
     .chip-filtro button{display:none}
@@ -224,8 +225,9 @@
     <div class="controls">
       <div class="seg empresa" id="seg-empresa">
         <!-- representadas sempre em ordem alfabetica do nome cadastrado; abre na primeira; Total por ultimo -->
-        <button data-emp="BNZ METAIS" class="on">BNZ</button>
-        <button data-emp="CIAPLAC">CIAPLAC</button>
+        <!-- v8: botoes das representadas sao montados pelo JS a partir dos dados -->
+
+
         <button data-emp="">Total</button>
       </div>
       <div class="seg" id="seg-periodo">
@@ -247,7 +249,7 @@
 
   <p class="updated">Indicadores - Prazo de Entrega · atualizado em <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v6 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v8 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
 <script>
@@ -271,7 +273,36 @@ let TODOS_PEDIDOS = [];
 // (pendente = tudo que falta entregar, de qualquer tipo de pedido)
 let PENDENTES_EXTRAS = [];
 const pedidosParaPendentes = () => TODOS_PEDIDOS.concat(PENDENTES_EXTRAS);
-let empresa = 'BNZ METAIS'; // abre na primeira representada (ordem alfabetica); Total fica por ultimo
+let empresa = ''; // v8: a empresa inicial e os botoes vem dos dados (1a em ordem alfabetica); Total fica por ultimo
+let EMPRESAS_INFO = [];
+let EMPRESAS_PRONTAS = false;
+// v8: representadas automaticas - qualquer empresa nova que aparecer nos dados ganha botao sozinha.
+const COR_EMPRESA = { 'BB':'var(--bb-edge)', 'BNZ METAIS':'var(--bnz-edge)', 'CIAPLAC':'var(--ciaplac-edge)' };
+const CORES_EXTRAS = ['#7c5cc4','#2f9e6e','#c2417a','#0e8f9c','#a07a12'];
+const rotuloEmpresa = n => n === 'BNZ METAIS' ? 'BNZ' : n;
+const corEmpresa = n => COR_EMPRESA[n] || CORES_EXTRAS[[...n].reduce((s,c) => s + c.charCodeAt(0), 0) % CORES_EXTRAS.length];
+function definirEmpresas(data){
+  let info = Array.isArray(data.empresas) ? data.empresas.slice() : [];
+  if(!info.length){
+    const nomes = new Set();
+    TODOS_PEDIDOS.concat(PENDENTES_EXTRAS).forEach(p => { if(p.empresa) nomes.add(p.empresa); });
+    info = [...nomes].map(n => ({ nome:n, prazo_definido:true }));
+  }
+  info.sort((a,b) => a.nome.localeCompare(b.nome,'pt-BR'));
+  EMPRESAS_INFO = info;
+  if(!EMPRESAS_PRONTAS){ empresa = info.length ? info[0].nome : ''; EMPRESAS_PRONTAS = true; }
+  else if(empresa && !info.some(e => e.nome === empresa)) empresa = '';
+  const seg = $('#seg-empresa'); seg.innerHTML = '';
+  info.forEach(e => { const b = document.createElement('button'); b.dataset.emp = e.nome; b.textContent = rotuloEmpresa(e.nome); b.style.setProperty('--emp-cor', corEmpresa(e.nome)); seg.appendChild(b); });
+  const tb = document.createElement('button'); tb.dataset.emp = ''; tb.textContent = 'Total'; seg.appendChild(tb);
+  $$('#seg-empresa button').forEach(x => x.classList.toggle('on', x.dataset.emp === empresa));
+}
+// v8: empresa sem prazo cadastrado no fluxo: aparece, mas fica fora do calculo de no prazo/atraso (pendentes continuam contando)
+function renderAvisoSemPrazo(){
+  const lista = EMPRESAS_INFO.filter(e => e.prazo_definido === false && (!empresa || e.nome === empresa));
+  if(!lista.length) return '';
+  return `<p class="linha-filtro" style="color:#d97706;font-weight:600">\u26a0 Prazo de entrega ainda a definir para ${lista.map(e => esc6(e.nome)).join(', ')}. As entregas aparecem na lista, mas n\u00e3o entram no c\u00e1lculo de no prazo/atraso (os pendentes continuam contando).</p>`;
+}
 let periodo = 'mes';
 let filtroRegiao = null;
 let filtroSoPendentes = false;
@@ -386,7 +417,7 @@ function passaNoPeriodo(d){
 function filtrarEntregasRealizadas(){
   return TODOS_PEDIDOS.filter(p => {
     if(empresa && p.empresa !== empresa) return false;
-    if(!p.efetivo) return false;
+    if(!p.efetivo || p.sem_prazo) return false;
     return passaNoPeriodo(parseISOLocal(p.efetivo));
   });
 }
@@ -678,7 +709,7 @@ function renderEntrega(){
   // Período (é consulta pontual nos 12 meses inteiros, igual já era na tabela) — por isso usa
   // filtrarPorCliente() em vez de `realizadas`.
   let realizadasFiltradas = realizadas;
-  if(buscaCliente) realizadasFiltradas = filtrarPorCliente(buscaCliente).filter(p => p.efetivo);
+  if(buscaCliente) realizadasFiltradas = filtrarPorCliente(buscaCliente).filter(p => p.efetivo && !p.sem_prazo);
   else if(filtroRegiao) realizadasFiltradas = realizadas.filter(p => (p.regiao || 'Sem região cadastrada') === filtroRegiao);
 
   let pendentesLista = todosPendentes();
@@ -699,7 +730,7 @@ function renderEntrega(){
   else if(filtroCurvaA) baseTabela = pedidos.filter(p => p.curva_a);
   else if(filtroForaPrazo) baseTabela = realizadasFiltradas.filter(atrasou);
 
-  $('#entrega-body').innerHTML = renderLinhaFiltro() + renderStatsNovos(realizadasFiltradas, pendentesQtd, realizadas, pendentesValor) + renderEvolucao(realizadasFiltradas) + renderRegiao(realizadas) + renderTabela(baseTabela);
+  $('#entrega-body').innerHTML = renderAvisoSemPrazo() + renderLinhaFiltro() + renderStatsNovos(realizadasFiltradas, pendentesQtd, realizadas, pendentesValor) + renderEvolucao(realizadasFiltradas) + renderRegiao(realizadas) + renderTabela(baseTabela);
   syncPrintPageStyle();
 }
 
@@ -708,7 +739,7 @@ function renderEntrega(){
 // Texto em negrito/maior de propósito: se ela imprimir vários indicadores (empresas diferentes) de uma vez,
 // precisa ficar óbvio de cara, folheando, qual página é de qual representada — não uma anotação discreta.
 function syncPrintPageStyle(){
-  const empLabel = empresa === 'BNZ METAIS' ? 'BNZ METAIS' : (empresa === 'CIAPLAC' ? 'CIAPLAC' : 'BNZ + CIAPLAC (Total)');
+  const empLabel = empresa ? empresa : (EMPRESAS_INFO.map(e => e.nome).join(' + ') + ' (Total)');
   const perLabel = labelPeriodoAtual() || '';
   const dataTxt = $('#updated-at')?.textContent || '';
   const cabecalho = ('Indicadores - Prazo de Entrega · ' + empLabel + ' — ' + perLabel).replace(/"/g,'\\"');
@@ -784,6 +815,7 @@ async function load(){
     const data = await r.json();
     TODOS_PEDIDOS = data.pedidos || [];
     PENDENTES_EXTRAS = data.pendentes_extras || [];
+    definirEmpresas(data);
     $('#entrega-loading').hidden = true;
     $('#updated-at').textContent = fmtDateBR((data.atualizado_em||'').slice(0,10)) + ' ' + new Date(data.atualizado_em||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     $('#hoje').textContent = new Date().toLocaleDateString('pt-BR');
