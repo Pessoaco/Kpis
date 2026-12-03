@@ -308,6 +308,8 @@
     .t-val-cli.com-c th:nth-child(1){width:34%} .t-val-cli.com-c th:nth-child(2){width:22%} .t-val-cli.com-c th:nth-child(3){width:8%} .t-val-cli.com-c th:nth-child(4){width:18%} .t-val-cli.com-c th:nth-child(5){width:18%}
     .regiao-val .tabela-regiao{max-width:60%}
     th.sortable-reg .arrow{display:none}
+    .aviso-info{margin:-12px 0 6px}
+    .legenda-regras{margin:0 0 6px}
     .nota-emitidos b{font-weight:400}
     /* "Imprimir lista (sem comissao)": a coluna 8 (Comissao) some e as outras se espalham (mesmas larguras acima) */
   }
@@ -352,7 +354,6 @@
   <div class="aviso-desatualizado" id="aviso-desatualizado" hidden></div>
   <div class="aviso-info">
     <span data-nao-compartilhar>🟢 <b>Indicador ao vivo:</b> os números são atualizados na hora em que a página abre, direto do sistema — por isso só funciona com internet.</span>
-    <span class="so-tela">🖨️ <b>Para imprimir:</b> role e imprima a página inteira (Ctrl+P no PC, ou "Compartilhar → Imprimir" no celular).</span>
   </div>
 
   <!-- v28: legenda de como cada empresa paga a comissao (so aparece para quem ve comissao; o link sem comissao tira) -->
@@ -426,7 +427,8 @@
   <div class="status" id="status">carregando… (pode levar até 30s)</div>
   <button class="sair" id="btn-sair">sair</button>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <div class="versao-pagina">Financeiro · versão v28 · última atualização: <span id="ultima-atualizacao">—</span> · por<a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></div>
+  <div class="versao-pagina">Financeiro · versão v30 · criado em 07/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></div>
+  <div class="versao-pagina so-tela">🖨️ <b>Para imprimir:</b> role e imprima a página inteira (Ctrl+P no PC, ou "Compartilhar → Imprimir" no celular).</div>
 </div>
 
 <script>
@@ -783,7 +785,7 @@ function resumoEmitidosForaBnz(){
   // v28: previsao da comissao que ainda vai entrar (no mes da entrega); so quem ve comissao
   const prev = lista.reduce((s,p) => s + comissaoPecaPend(p), 0);
   const el = document.getElementById('v-bnz-emitidos-prev');
-  if(el) el.innerHTML = lista.length && !CONFERENCIA ? 'Previsão da comissão a entrar: <b>' + fmtReais(prev) + '</b>' : '';
+  if(el) el.innerHTML = lista.length && !CONFERENCIA ? 'Previsão do cálculo da comissão a entrar: <b>' + fmtReais(prev) + '</b>' : '';
   if(!lista.length) return 'nenhum pedido';
   const pecas = lista.reduce((s,p) => s + (p.quantidade||0), 0);
   return fmtInt(pecas) + ' peças · entram no mês da entrega';
@@ -794,8 +796,8 @@ function resumoEmitidosForaVal(e){
   const el = document.getElementById('v-' + e.key + '-emitidos-prev');
   if(el){
     if(CONFERENCIA) el.innerHTML = '';
-    else if(e.regra.tipo === 'valor') el.innerHTML = lista.length ? 'Previsão da comissão a entrar: <b>' + fmtReais(lista.reduce((s,p) => s + (p.comissao||0), 0)) + '</b>' : '';
-    else el.innerHTML = 'Previsão da comissão: a definir';
+    else if(e.regra.tipo === 'valor') el.innerHTML = lista.length ? 'Previsão do cálculo da comissão a entrar: <b>' + fmtReais(lista.reduce((s,p) => s + (p.comissao||0), 0)) + '</b>' : '';
+    else el.innerHTML = 'Previsão do cálculo da comissão: a definir';
   }
   if(!lista.length) return 'nenhum pedido';
   const valor = lista.reduce((s,p) => s + (p.valor||0), 0);
@@ -1030,7 +1032,7 @@ function renderFinanceiro(){
   if(lg){
     const vis = EMPS.filter(e => empresa === '' || empresa === e.nome);
     lg.hidden = CONFERENCIA || !vis.length;
-    lg.innerHTML = CONFERENCIA ? '' : '<b>Como a comissão é paga:</b> ' + vis.map(e => `<b>${escHtml(e.nome)}</b>: ${e.regra.legenda}`).join(' &nbsp;·&nbsp; ');
+    lg.innerHTML = CONFERENCIA ? '' : '<b>Como a comissão é calculada:</b> ' + vis.map(e => `<b>${escHtml(e.nome)}</b>: ${e.regra.legenda}`).join(' &nbsp;·&nbsp; ');
   }
   atualizaBarra();   // v22
   syncPrintPageStyle();
@@ -1146,6 +1148,7 @@ function fmtDataHora(iso){
   if(isNaN(d.getTime())) return '';
   return d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
 }
+function fmtSoData(iso){ const d = new Date(iso); return isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"}); }
 function mostrarAvisoCopia(texto){
   const el = $("#aviso-desatualizado");
   if(!el) return;
@@ -1165,7 +1168,7 @@ function aplicarDados(data){
   montaEmpresas(fin);   // v28: empresas, botoes e secoes montados pelos dados
   $("#hoje").textContent = new Date().toLocaleDateString("pt-BR");
   // v28: rodape "ultima atualizacao" = hora dos DADOS (copia: a da copia), nao do relogio de quem abre
-  $("#ultima-atualizacao").textContent = (fmtDataHora(data.atualizado_em || new Date().toISOString()) || "—").replace(", ", " ");
+  $("#ultima-atualizacao").textContent = fmtSoData(data.atualizado_em || new Date().toISOString()) || "—";   // v30: so a DATA (sem hora)
   renderFinanceiro();
 }
 // v15: a copia so abre com o MESMO login E a MESMA senha (guarda so o hash, nunca a senha)
@@ -1223,7 +1226,7 @@ async function load(){
       $("#status").textContent = 'dados de ' + fmtDataHora(data.atualizado_em) + ' (cópia — sistema fora do ar)';
     } else {
       mostrarAvisoCopia('');
-      $("#status").textContent = 'atualizado ' + new Date().toLocaleString('pt-BR',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+      $("#status").textContent = 'atualizado ' + new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});   // v30: so a data
       // reserva neste aparelho (so dado novo de verdade)
       const chave = await chaveDoLogin();
       try { localStorage.setItem(CHAVE_COPIA_LOCAL, JSON.stringify({ user: String(creds.user || '').toLowerCase(), chave, atualizado_em: data.atualizado_em || new Date().toISOString(), vendedor: data.vendedor || '', modo_conferencia: !!data.modo_conferencia, financeiro: data.financeiro || {} })); } catch(e){}
