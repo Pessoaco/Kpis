@@ -247,9 +247,9 @@
     </div>
   </section>
 
-  <p class="updated">Indicadores - Prazo de Entrega · atualizado em <span id="updated-at">—</span></p>
+  <p class="updated">Indicadores - Prazo de Entrega · última atualização: <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v8 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v9 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
 <script>
@@ -817,7 +817,7 @@ async function load(){
     PENDENTES_EXTRAS = data.pendentes_extras || [];
     definirEmpresas(data);
     $('#entrega-loading').hidden = true;
-    $('#updated-at').textContent = fmtDateBR((data.atualizado_em||'').slice(0,10)) + ' ' + new Date(data.atualizado_em||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    $('#updated-at').textContent = new Date(data.atualizado_em||Date.now()).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});   // v9: so a DATA, sem hora
     $('#hoje').textContent = new Date().toLocaleDateString('pt-BR');
     $('#statusbar').textContent = 'ao vivo · ' + TODOS_PEDIDOS.length + ' pedidos (12 meses)';
     renderEntrega();
