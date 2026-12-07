@@ -202,16 +202,38 @@
   /* v6: coluna Obs. de entrega + nota da regra */
   table.tabela-entrega td.col-just{white-space:normal;min-width:140px;font-size:.92em;color:var(--ink)}
   .nota-regra{margin:6px 0 0;font-size:.72rem;color:var(--ink-soft)}
+  /* v10: login (o mesmo dos outros paineis) */
+  body.deslogado .wrap{display:none}
+  .login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#211e18;z-index:9999;padding:16px}
+  .login[hidden]{display:none}
+  .login form{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+  .login h2{margin:0;font-size:1.2rem}
+  .login input{padding:12px;border:1px solid #d6d2c8;border-radius:8px;font-size:16px}
+  .login button{padding:12px;border:0;border-radius:8px;background:#2b4a8b;color:#fff;font-weight:700;cursor:pointer}
+  .login .msg{color:#a02a40;font-size:.85rem}
+  .btn-sair-prazo{border:1px solid #c9c4b8;background:none;border-radius:8px;padding:4px 12px;cursor:pointer;color:inherit;font:inherit;font-weight:700}
+  @media print{.login,.so-tela{display:none!important}}
 </style>
 <style id="print-page-style"></style>
 </head>
 <body>
+<div class="login so-tela" id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <h2>Prazo de Entrega</h2>
+    <input id="login-user" name="username" type="text" placeholder="usuário" autocomplete="username" autocapitalize="none" required>
+    <input id="login-pass" name="password" type="password" placeholder="senha" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <span class="msg" id="login-msg"></span>
+    <a href="../" style="font-size:.8rem">← Indicadores</a>
+  </form>
+</div>
 
 <div class="wrap">
   <a href="../" class="nav-voltar">← Indicadores</a>
   <header class="masthead">
     <h1>Indicadores <span>— Prazo de Entrega</span></h1>
-    <div style="display:flex;align-items:center;gap:10px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+      <span class="so-tela" data-nao-compartilhar style="font-size:.78rem;white-space:nowrap">Entrou como <b id="quem-nome">—</b> · <button type="button" class="btn-sair-prazo">sair</button></span>
       <button id="btn-imprimir" class="btn-imprimir-icone" onclick="window.print()" title="Imprimir / Salvar PDF">🖨️</button>
       <!-- v4: link que abre sem login com a foto desta tela (30 dias) -->
       <button id="btn-compartilhar" class="btn-imprimir-icone" onclick="IALinkCompartilhar({ painel:'prazo' })" title="Compartilhar link (abre sem login, vale 30 dias)">🔗</button>
@@ -247,9 +269,10 @@
     </div>
   </section>
 
+  <p class="updated so-tela" data-nao-compartilhar><button type="button" class="btn-sair-prazo">sair</button></p>
   <p class="updated">Indicadores - Prazo de Entrega · última atualização: <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v9 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v10 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
 <script>
@@ -804,15 +827,32 @@ $('#busca-cliente').addEventListener('keydown', e => {
   if(e.key === 'Enter' && buscaCliente) $('#tabela-completa')?.scrollIntoView({behavior:'smooth', block:'start'});
 });
 
+/* ---- v10: login pela tabela "acessos" (coluna prazo); quem confere a senha é o servidor ---- */
+let creds = null; try { creds = JSON.parse(localStorage.getItem('pv_auth') || 'null'); } catch(e){}
+function mostraLogin(msg){ document.body.classList.add('deslogado'); $('#login').hidden = false; $('#login-msg').textContent = msg || ''; $('#login-pass').value = ''; }
+function sair(){ try { localStorage.removeItem('pv_auth'); } catch(e){} location.reload(); }
+$('#login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  creds = { user: $('#login-user').value.trim(), pass: $('#login-pass').value };
+  try { localStorage.setItem('pv_auth', JSON.stringify(creds)); } catch(e2){}
+  $('#login').hidden = true; document.body.classList.remove('deslogado'); load();
+});
+$$('.btn-sair-prazo').forEach(b => b.addEventListener('click', sair));
+
 async function load(){
+  if(!creds || !creds.user){ mostraLogin(); return; }
+  $('#quem-nome').textContent = creds.user;
   $('#statusbar').textContent = 'atualizando…';
   const ctrl = new AbortController();
   const to = setTimeout(()=>ctrl.abort(), 45000);
   try{
-    const r = await fetch(WEBHOOK_URL, {cache:'no-store', signal:ctrl.signal});
+    const url = WEBHOOK_URL + '?painel=prazo&user=' + encodeURIComponent(creds.user) + '&pass=' + encodeURIComponent(creds.pass);   // v10
+    const r = await fetch(url, {cache:'no-store', signal:ctrl.signal});
     clearTimeout(to);
     if(!r.ok) throw new Error('HTTP '+r.status);
     const data = await r.json();
+    if(data.erro_permissao){ mostraLogin('Este login não tem acesso ao Prazo de Entrega.'); return; }
+    if(data.erro){ try { localStorage.removeItem('pv_auth'); } catch(e){} mostraLogin('Usuário ou senha errado.'); return; }
     TODOS_PEDIDOS = data.pedidos || [];
     PENDENTES_EXTRAS = data.pendentes_extras || [];
     definirEmpresas(data);
