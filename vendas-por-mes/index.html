@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Vendas por Mês</title>
+<title>Faturamento — Vendas por Mês</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root{--ground:#f9f9f7;--surface:#fff;--ink:#0b0b0b;--soft:#52514e;--faint:#898781;--hair:#e1e0d9;--cor:#2b4a8b}
@@ -83,7 +83,7 @@ h2{font-family:Archivo,sans-serif}
 .topo{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.topo>.resumo{flex:3 1 420px;margin:0}
 .atalho{flex:1 1 220px;text-align:left;background:color-mix(in srgb,#cba646 16%,var(--surface));border:1px solid #cba646;border-radius:12px;padding:14px}
 .atalho b{display:block;font-size:34px;color:var(--ink)}.atalho span{display:block}
-.zap{display:inline-block;padding:3px 10px;border-radius:6px;border:1px solid #6ea277;background:color-mix(in srgb,#6ea277 16%,var(--surface));color:inherit;text-decoration:none;font-weight:600;font-size:12px}
+.zap{display:inline-flex;color:#1fa855}.zap svg{width:17px;height:17px}
 .so-papel{display:none}
 @media print{.zap{display:none}.so-papel{display:inline}.atalho{display:none}}
 table.res{width:auto;margin:0 0 4px}
@@ -103,12 +103,16 @@ table.res{width:auto;margin:0 0 4px}
 .tagline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .mostrando{font-style:normal;font-size:1rem;color:var(--ink);padding:5px 12px;border-radius:8px;border:2px solid var(--cor);background:color-mix(in srgb,var(--cor) 12%,var(--surface));-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .mostrando.filtrado{border-color:#b7791f;background:color-mix(in srgb,#f0b429 32%,var(--surface))}
+.seta{font-size:.7rem;opacity:.35}.seta.on{opacity:1;color:var(--cor)}
+@media print{.seta{display:none}}
+.contra{margin-top:4px;font-size:14px}.contra.sobe b{color:#2e7d32}.contra.desce b{color:#b23b3b}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-whats" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 0 1 6.9 12.6 8.2 8.2 0 0 1-10.4 3l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3 3.4c-.2 0-.5 0-.7.4-.3.4-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3 2.4 1 2.9.8 3.5.8.5-.1 1.6-.7 1.9-1.4.2-.6.2-1.2.1-1.3l-.5-.3c-.4-.2-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.2 0-.4.1-.5l.4-.4.3-.5c.1-.2 0-.3 0-.5l-.9-2c-.2-.5-.4-.5-.6-.5h-.3Z"/></symbol></svg>
 <div class="login" id="login" hidden>
   <form id="login-form" autocomplete="on">
-    <h1>Vendas por Mês</h1>
+    <h1>Faturamento — Vendas por Mês</h1>
     <input id="login-user" name="username" placeholder="usuário" autocomplete="username" autocapitalize="none" required>
     <input id="login-pass" name="password" type="password" placeholder="senha" autocomplete="current-password" required>
     <button type="submit">Entrar</button>
@@ -117,13 +121,13 @@ table.res{width:auto;margin:0 0 4px}
 </div>
 <div class="wrap">
   <header class="masthead">
-    <h1>Vendas <span>— por Mês</span> <small class="ver">v4</small></h1>
+    <h1>Faturamento <span>— Vendas por Mês</span> <small class="ver">v9</small></h1>
     <div class="meta"><span class="chip-co" id="chip">Total</span><span id="hoje"></span><button class="btn no-print" id="atualizar" type="button">Atualizar</button><button class="btn no-print" id="imprimir" type="button">Imprimir / PDF</button></div>
   </header>
-  <p class="tagline" id="sub">Pedidos emitidos, entregues ou não · versão v4</p>
+  <p class="tagline" id="sub">Pedidos emitidos, entregues ou não · versão v9</p>
   <div class="barra no-print" id="barra"></div>
   <div id="corpo"><div class="card">Carregando…</div></div>
-  <p class="rodape">Vendas por Mês · versão v4 · criado em 07/12/26 <span id="atual"></span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="rodape">Faturamento — Vendas por Mês · versão v9 · criado em 07/12/26 <span id="atual"></span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 <script>if(location.protocol==='file:')Object.defineProperty(window,'caches',{value:undefined}); // teste pelo computador: sem copia local</script>
 <script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
@@ -144,6 +148,11 @@ const soma = (l,f) => l.reduce((t,x) => t + f(x), 0);
 let D = null, EMP = 'Total', SEL = [hojeSP.slice(0,7)], COMPARAR = false;
 let SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}, QTD_NAO = 0;
 const ORD = {};
+let SOMAR = false;   // o 1o toque num mes mostra so ele; os toques seguintes somam ou tiram
+// link do fechamento por WhatsApp: ?mes=2026-11&emp=CIAPLAC abre ja filtrado
+const daURL = new URLSearchParams(location.search);
+if (/^20\d\d-(0[1-9]|1[0-2])$/.test(daURL.get('mes') || '') && daURL.get('mes') <= hojeSP.slice(0,7)) SEL = [daURL.get('mes')];
+if (Object.keys(CORES).includes(daURL.get('emp'))) EMP = daURL.get('emp');
 
 function intervalo(per, mes){
   const a = +mes.slice(0,4), m = +mes.slice(5,7)-1;
@@ -172,7 +181,7 @@ function tabela(id, cols, linhas, padrao, limite){
   // o "top" e sempre pelo valor; a ordenacao so reorganiza os que ja estao no top
   if (limite) { const top = new Set(linhas.slice().sort((x,y) => cols[padrao][1](y) - cols[padrao][1](x)).slice(0,limite)); l = l.filter(x => top.has(x)); }
   if (!l.length) return '<p class="legenda">Nada neste período.</p>';
-  return '<div class="rolar"><table><tr>' + cols.map((c,i) => `<th class="${c[3]?'t':''}" data-t="${id}" data-c="${i}" data-dir="${linhas.length && typeof c[1](linhas[0]) === 'string' ? 1 : -1}">${c[0]}${o.c===i ? (o.d<0?' ▼':' ▲') : ''}</th>`).join('') + '</tr>' +
+  return '<div class="rolar"><table><tr>' + cols.map((c,i) => `<th class="${c[3]?'t':''}" data-t="${id}" data-c="${i}" data-dir="${linhas.length && typeof c[1](linhas[0]) === 'string' ? 1 : -1}">${c[0]} <span class="seta${o.c===i?' on':''}">${o.c===i ? (o.d<0?'▼':'▲') : '⇅'}</span></th>`).join('') + '</tr>' +
     l.map(x => '<tr>' + cols.map(c => { const v = c[1](x); const txt = c[2] ? c[2](v) : v; return `<td class="${c[3]||''}"${c[3]==='n'?` title="${esc(txt)}"`:''}>${c[4] ? c[4](x) : esc(txt)}</td>`; }).join('') + '</tr>').join('') + '</table></div>';
 }
 
@@ -223,7 +232,21 @@ function resumo(l){
   const total = soma(l, p => p.valor), fim = intervalo('mes', ultimo()).ate;
   const base = new Set(entre(daEmpresa(), anoAntes(fim), fim).map(p => p.cliente)), compraram = new Set(l.map(p => p.cliente));
   return `<div class="card resumo ${EMP==='Total'?'medio':''}"><h2>Vendido em ${nomePeriodo()}${SEL.includes(hojeSP.slice(0,7))?'<span class="tag">parcial</span>':''}</h2>${linhas}` +
-    `<div class="extra">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'} · médio ${brl(l.length ? total/l.length : 0)} · positivação: ${compraram.size} de ${base.size} clientes dos últimos 12 meses</div></div>`;
+    `<div class="extra">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'} · médio ${brl(l.length ? total/l.length : 0)} · positivação: ${compraram.size} de ${base.size} clientes dos últimos 12 meses</div>${contraAnterior(total)}</div>`;
+}
+
+// % contra o(s) mes(es) imediatamente antes; mes em andamento compara so ate o mesmo dia
+function contraAnterior(total){
+  if (!SEL.every((m,i) => !i || m === mesMais(SEL[i-1], 1))) return '';
+  const antes = SEL.map(m => mesMais(m, -SEL.length)), parcial = SEL.includes(hojeSP.slice(0,7)), dia = hojeSP.slice(8,10);
+  if (antes[0] < (+hojeSP.slice(0,4)-1) + '-01') return '';
+  const corte = antes[antes.length-1] + '-' + dia;
+  const ant = soma(daEmpresa().filter(p => antes.includes(p.data.slice(0,7)) && (!parcial || p.data <= corte)), p => p.valor);
+  const nome = (antes.length === 1 ? nomeMes(antes[0]) : nomeMes(antes[0]) + ' a ' + nomeMes(antes[antes.length-1])) + (parcial ? ' até o dia ' + +dia : '');
+  if (ant <= 0) return `<div class="contra">Sem vendas em ${nome} para comparar.</div>`;
+  const pct = Math.round((total/ant - 1) * 100);
+  const txt = pct > 0 ? `▲ Aumentou ${pct}%` : pct < 0 ? `▼ Caiu ${-pct}%` : 'Igual';
+  return `<div class="contra ${pct>0?'sobe':pct<0?'desce':''}"><b>${txt}</b> em relação a ${nome} (${brl(ant)})</div>`;
 }
 
 function comparacao(){
@@ -270,7 +293,7 @@ function telefone(z){
 function botaoZap(z){
   const n = telefone(z); if (!n) return 'sem número';
   const url = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'https://wa.me/' + n : 'https://web.whatsapp.com/send?phone=' + n;
-  return `<a class="zap" href="${url}" target="_blank" rel="noopener">WhatsApp</a><span class="so-papel">${n.slice(2)}</span>`;
+  return `<a class="zap" href="${url}" target="_blank" rel="noopener" title="abrir no WhatsApp"><svg><use href="#i-whats"/></svg></a><span class="so-papel">${n.slice(2)}</span>`;
 }
 // estagio do cadastro (o mesmo do Copiloto); sem cadastro, vale o tempo sem comprar
 function situacaoDe(g){
@@ -280,14 +303,6 @@ function situacaoDe(g){
   if (e.includes('sem movimenta')) return 'Sem movimentação';
   if (e.includes('ativo')) return 'Ativo';
   return g.dias < 30 ? 'Ativo' : g.dias < 60 ? 'Sem movimentação' : 'Inativo';
-}
-
-function botoesOrdem(cols){
-  const atual = ORD.nao || {c: cols.length-1, d: -1};
-  return [['Cliente','Cliente',1],['Nome fantasia','Nome fantasia',1],['Cidade','Cidade',1],['Estado','UF',1],['Dias sem comprar','Dias desde a última compra',-1],['Média','Média por mês comprado',-1]].map(([rotulo, titulo, dir]) => {
-    const c = cols.findIndex(x => x[0] === titulo), on = atual.c === c;
-    return `<button type="button" data-t="nao" data-c="${c}" data-dir="${dir}" class="${on?'on':''}">${rotulo}${on ? (atual.d < 0 ? ' ▼' : ' ▲') : ''}</button>`;
-  }).join('');
 }
 
 function naoCompraram(){
@@ -305,7 +320,7 @@ function naoCompraram(){
   if (EMP === 'Total') cols.splice(1, 0, ['Representada', g => g.e, null, 't']);
   const filtros = Object.keys(SIT).map(s => `<label><input type="checkbox" data-sit="${s}" ${SIT[s]?'checked':''}> ${s} (${todos.filter(g => g.sit===s).length})</label>`).join('');
   const mostrando = Object.keys(SIT).filter(s => SIT[s]).join(', ') || 'nenhuma situação';
-  return `<div class="card" id="nao"><h2>Quem não comprou em ${nomePeriodo()}${SEL.includes(hojeSP.slice(0,7)) ? ' (mês ainda em andamento)' : ''}: ${lista.length}</h2><div class="filtros no-print">${filtros}</div><div class="barra no-print"><span class="legenda">Ordenar por:</span><span class="grupo">${botoesOrdem(cols)}</span></div><p class="legenda">Compraram nos 12 meses antes do período e não têm pedido nele. Mostrando: ${mostrando}.</p>${tabela('nao', cols, lista, cols.length-1)}</div>`;
+  return `<div class="card" id="nao"><h2>Quem não comprou em ${nomePeriodo()}${SEL.includes(hojeSP.slice(0,7)) ? ' (mês ainda em andamento)' : ''}: ${lista.length}</h2><div class="filtros no-print">${filtros}</div><p class="legenda">Compraram nos 12 meses antes do período e não têm pedido nele. Mostrando: ${mostrando}.</p>${tabela('nao', cols, lista, cols.length-1)}</div>`;
 }
 
 function desenha(){
@@ -328,11 +343,11 @@ document.addEventListener('click', e => {
   if (t.tagName === 'SUMMARY') { COMPARAR = !t.parentNode.open; return; }
   if (t.id === 'imprimir') return window.print();
   if (t.id === 'atualizar') return carregar();
-  if (t.id === 'limpar') { SEL = [hojeSP.slice(0,7)]; Object.keys(ORD).forEach(k => delete ORD[k]); SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}; return desenha(); }
+  if (t.id === 'limpar') { SOMAR = false; SEL = [hojeSP.slice(0,7)]; Object.keys(ORD).forEach(k => delete ORD[k]); SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}; return desenha(); }
   if (t.id === 'atalho-nao') return $('nao').scrollIntoView({behavior:'smooth'});
   if (t.dataset.emp) { EMP = t.dataset.emp; Object.keys(ORD).forEach(k => delete ORD[k]); }
-  else if (t.dataset.atalho) { SEL = atalhos()[+t.dataset.atalho][1]; }
-  else if (t.dataset.ano) {   // ano = ano inteiro; com ano inteiro marcado, o outro ano soma
+  else if (t.dataset.atalho) { SOMAR = false; SEL = atalhos()[+t.dataset.atalho][1]; }
+  else if (t.dataset.ano) { SOMAR = false;   // ano = ano inteiro; com ano inteiro marcado, o outro ano soma
     const a = +t.dataset.ano;
     let anos = !anoInteiro() ? [a] : anosSel().includes(a) ? anosSel().filter(x => x !== a) : anosSel().concat(a);
     if (!anos.length) anos = [a];
@@ -340,9 +355,9 @@ document.addEventListener('click', e => {
   }
   else if (t.dataset.mes) {   // mes = so ele; os proximos somam ou tiram, dentro dos anos marcados
     const mm = t.dataset.mes, anos = anosSel(), doMes = anos.flatMap(a => mesesDoAno(a)).filter(m => m.slice(5) === mm);
-    let novo = anoInteiro() ? doMes : SEL.some(m => m.slice(5) === mm) ? SEL.filter(m => m.slice(5) !== mm) : SEL.concat(doMes).sort();
+    let novo = (!SOMAR || anoInteiro()) ? doMes : SEL.some(m => m.slice(5) === mm) ? SEL.filter(m => m.slice(5) !== mm) : SEL.concat(doMes).sort();
     if (!novo.length) novo = anos.flatMap(a => mesesDoAno(a));
-    SEL = novo;
+    SEL = novo; SOMAR = true;
   }
   else { const id = t.dataset.t, c = +t.dataset.c, o = ORD[id]; ORD[id] = {c, d: o && o.c === c ? -o.d : +(t.dataset.dir || -1)}; }
   desenha();
