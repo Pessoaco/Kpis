@@ -233,7 +233,6 @@
   <header class="masthead">
     <h1>Indicadores <span>— Prazo de Entrega</span></h1>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-      <span class="so-tela" data-nao-compartilhar style="font-size:.78rem;white-space:nowrap">Entrou como <b id="quem-nome">—</b> · <button type="button" class="btn-sair-prazo">sair</button></span>
       <button id="btn-imprimir" class="btn-imprimir-icone" onclick="window.print()" title="Imprimir / Salvar PDF">🖨️</button>
       <!-- v4: link que abre sem login com a foto desta tela (30 dias) -->
       <button id="btn-compartilhar" class="btn-imprimir-icone" onclick="IALinkCompartilhar({ painel:'prazo' })" title="Compartilhar link (abre sem login, vale 30 dias)">🔗</button>
@@ -272,9 +271,10 @@
   <p class="updated so-tela" data-nao-compartilhar><button type="button" class="btn-sair-prazo">sair</button></p>
   <p class="updated">Indicadores - Prazo de Entrega · última atualização: <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v10 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v11 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
+<script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
 <script>
 const WEBHOOK_URL = "https://auto.ialink.com.br/webhook/painel-diretoria-entrega";
 
@@ -841,7 +841,6 @@ $$('.btn-sair-prazo').forEach(b => b.addEventListener('click', sair));
 
 async function load(){
   if(!creds || !creds.user){ mostraLogin(); return; }
-  $('#quem-nome').textContent = creds.user;
   $('#statusbar').textContent = 'atualizando…';
   const ctrl = new AbortController();
   const to = setTimeout(()=>ctrl.abort(), 45000);
