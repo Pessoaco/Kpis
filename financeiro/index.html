@@ -344,7 +344,6 @@
       <button id="btn-imprimir" class="btn-imprimir-icone" onclick="document.body.classList.remove('print-lista');window.print()" title="Imprimir / Salvar PDF">🖨️</button>
       <!-- v14: link que abre sem login com a foto desta tela (30 dias). Quem tem o Financeiro completo escolhe com/sem comissao -->
       <button id="btn-compartilhar" class="btn-imprimir-icone" onclick="IALinkCompartilhar({ painel:'financeiro', titulo: () => (CONFERENCIA ? 'Conferência de Entregas' : 'Acompanhamento do Representante') + ' · ' + (empresa || nomesEmpresasTexto()) + ' · ' + labelPeriodoAtual().replace(/^(no|nos|em|de)\s+/i, ''), perguntarComissao: () => !CONFERENCIA })" title="Compartilhar link (abre sem login, vale 30 dias)">🔗</button>
-      <span class="so-tela" data-nao-compartilhar style="font-size:.78rem;white-space:nowrap">Entrou como <b id="quem-nome">—</b> · <button type="button" id="btn-sair-topo" style="border:1px solid var(--hair);background:none;border-radius:8px;padding:4px 10px;cursor:pointer;color:inherit;font:inherit;font-weight:700">sair</button></span>
       <span id="versao-topo" title="versão desta tela (a mesma do rodapé)" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:600;color:var(--ink-soft);border:1px solid var(--hair);border-radius:999px;padding:1px 8px"></span>
       <div class="meta" id="hoje">—</div>
     </div>
@@ -428,10 +427,11 @@
   <div class="status" id="status">carregando… (pode levar até 30s)</div>
   <button class="sair" id="btn-sair">sair</button>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <div class="versao-pagina">Acompanhamento do Representante · versão v33 · criado em 01/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></div>
+  <div class="versao-pagina">Acompanhamento do Representante · versão v34 · criado em 01/10/26 · última atualização: <span id="ultima-atualizacao">—</span> · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></div>
   <div class="versao-pagina so-tela">🖨️ <b>Para imprimir:</b> role e imprima a página inteira (Ctrl+P no PC, ou "Compartilhar → Imprimir" no celular).</div>
 </div>
 
+<script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
 <script>
 const WEBHOOK_URL = "https://auto.ialink.com.br/webhook/painel-vendedor";
 const $ = s => document.querySelector(s);
@@ -1194,7 +1194,6 @@ async function usarCopiaLocal(motivo){
 
 async function load(){
   if(!creds || !creds.user){ showLogin(); return; }
-  $("#quem-nome").textContent = creds.user;   // v33: mostra quem entrou
   $("#login").hidden = true;
   $("#content").hidden = true;            // v12: nao mostra o painel antes de o servidor liberar
   $("#tela-carregando").hidden = false;
@@ -1251,7 +1250,6 @@ $("#login-form").addEventListener("submit", e => {
   load();
 });
 $("#btn-sair").addEventListener("click", logout);
-$("#btn-sair-topo").addEventListener("click", logout);   // v33
 
 load();
 </script>
