@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vendas por Mês</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ground:#f9f9f7;--surface:#fff;--ink:#0b0b0b;--soft:#52514e;--faint:#898781;--hair:#e1e0d9;--cor:#2b4a8b}
+@media (prefers-color-scheme:dark){:root{--ground:#0d0d0d;--surface:#1a1a19;--ink:#fff;--soft:#c3c2b7;--hair:#2c2c2a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.sub{color:var(--soft);margin:2px 0 12px}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:14px;margin-bottom:12px;min-width:0}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button,select,input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--hair);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button.on{background:var(--cor);border-color:var(--cor);color:#fff;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 0}
+.tile{background:var(--surface);border:1px solid var(--hair);padding:12px;border-radius:12px;min-width:0}
+.tile.on{background:var(--surface);color:var(--ink);border:2px solid var(--cor);font-weight:400}
+.tile .r{font-size:12px;color:var(--soft)}.tile .v{font-size:20px;font-weight:700;margin:2px 0}
+.tile .d{font-size:12px;color:var(--soft)}
+.tag{font-size:10px;border:1px solid var(--faint);border-radius:999px;padding:0 6px;margin-left:4px}
+.grupo{display:flex;flex-wrap:wrap;border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:var(--surface);max-width:100%}
+.grupo button{border:0;border-right:1px solid var(--hair);border-radius:0}
+.meses button{padding:8px 11px}
+.resumo{border:2px solid var(--cor)}
+.linha-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:4px 0}
+.linha-r .emp{font-weight:700;min-width:96px}
+.grande{font-size:30px;font-weight:700;white-space:nowrap}
+.medio .grande{font-size:20px}
+.extra{font-size:12px;color:var(--soft)}
+details{margin-bottom:12px}summary{cursor:pointer;color:var(--soft);padding:6px 0}
+.graf{position:relative;display:flex;align-items:flex-end;height:120px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;font-size:10px;color:var(--soft)}
+.col i{display:block;width:70%;max-width:44px;background:var(--cor);border-radius:4px 4px 0 0;opacity:.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.col.on i{opacity:.8}.col.on{color:var(--ink);font-weight:700}
+.col .val{margin-bottom:7px;white-space:nowrap;position:relative;z-index:1;background:var(--surface);padding:0 3px;border-radius:3px}
+.graf svg{position:absolute;left:0;bottom:0;width:100%;height:90px;overflow:visible;pointer-events:none}
+.graf polyline{fill:none;stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.eixo{display:flex;font-size:10px;color:var(--soft);text-align:center}.eixo span{flex:1}.eixo .on{color:var(--ink);font-weight:700}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rolar{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
+th{cursor:pointer;color:var(--soft);font-weight:600;font-size:12px}
+th.t,td.t{text-align:left}
+td.n{text-align:left;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+td.p{text-align:left;white-space:normal;min-width:190px;line-height:1.3}
+.filtros label{display:inline-flex;gap:5px;align-items:center;margin-right:12px}
+.legenda,.rodape{font-size:12px;color:var(--soft)}.rodape a{color:inherit}
+.login{position:fixed;inset:0;background:var(--ground);display:flex;align-items:center;justify-content:center;z-index:50}
+.login[hidden]{display:none}
+.login form{display:flex;flex-direction:column;gap:10px;width:min(320px,90vw)}
+@media screen and (max-width:760px){.tiles{grid-template-columns:1fr}.duas{grid-template-columns:1fr}.grande{font-size:24px}.graf .col span.val{display:none}}
+@media print{
+  @page{size:A4;margin:10mm 8mm 13mm;@bottom-right{content:"página " counter(page) " de " counter(pages);font:8px Arial;color:#888}@bottom-left{content:"por @pessoaco";font:8px Arial;color:#888}}
+  :root{--ground:#fff;--surface:#fff;--ink:#000;--soft:#444;--hair:#ccc}
+  .no-print,.login{display:none!important}
+  body{font-size:11px}.wrap{padding:0;max-width:none}
+  .card{padding:8px;margin-bottom:8px}.tile{break-inside:avoid;padding:6px}.tile .v{font-size:14px}
+  details:not([open]){display:none}.tiles{grid-template-columns:repeat(3,1fr)}.duas{grid-template-columns:1fr}
+  table{font-size:10px}th,td{padding:2px 4px}tr{break-inside:avoid}h2{break-after:avoid}
+  td.n{white-space:normal;max-width:none}.rolar{overflow:visible}
+}
+/* padrao dos paineis (igual ao Copiloto de Vendas) */
+body{font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1400px}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-bottom:8px;border-bottom:3px solid var(--cor)}
+.masthead h1{font-family:Archivo,sans-serif;font-weight:700;font-size:clamp(1.05rem,4vw,1.5rem);letter-spacing:-.01em}
+.masthead h1 span{color:var(--soft);font-weight:600}.masthead h1 small{font-size:.7rem;color:var(--faint)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.72rem;color:var(--soft)}
+.chip-co{font-family:Archivo,sans-serif;font-weight:700;font-size:.7rem;padding:3px 10px;border:1px solid var(--cor);border-radius:4px;background:color-mix(in srgb,var(--cor) 14%,var(--surface));color:var(--ink)}
+.btn{font-size:.75rem;font-weight:600;padding:5px 12px;border-radius:6px}
+.tagline{margin:6px 0 10px;font-size:.78rem;color:var(--soft);font-style:italic}
+.grupo{border-radius:8px}
+.grupo button{font-family:Archivo,sans-serif;font-weight:600;font-size:.76rem;padding:6px 14px;color:var(--soft)}
+.grupo button.on,button.on{background:color-mix(in srgb,var(--cor) 18%,var(--surface));color:var(--ink);border-color:var(--hair)}
+h2{font-family:Archivo,sans-serif}
+.topo{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.topo>.resumo{flex:3 1 420px;margin:0}
+.atalho{flex:1 1 220px;text-align:left;background:color-mix(in srgb,#cba646 16%,var(--surface));border:1px solid #cba646;border-radius:12px;padding:14px}
+.atalho b{display:block;font-size:34px;color:var(--ink)}.atalho span{display:block}
+.zap{display:inline-block;padding:3px 10px;border-radius:6px;border:1px solid #6ea277;background:color-mix(in srgb,#6ea277 16%,var(--surface));color:inherit;text-decoration:none;font-weight:600;font-size:12px}
+.so-papel{display:none}
+@media print{.zap{display:none}.so-papel{display:inline}.atalho{display:none}}
+table.res{width:auto;margin:0 0 4px}
+.res th,.res td{border:0;padding:2px 14px 2px 0;cursor:default}
+.res th{text-align:left;font-size:14px;color:var(--ink);font-weight:700}
+.res td.grande{font-variant-numeric:tabular-nums}
+.res td.qtd{padding-right:6px}.res td.un{text-align:left}.res td.extra{text-align:left;white-space:normal}
+@media screen and (max-width:760px){.res tr{display:flex;flex-wrap:wrap;align-items:baseline;border-bottom:1px solid var(--hair)}.res th{width:100%}.res td.grande{font-size:18px}.res td:nth-child(2){min-width:150px}.res td.qtd{min-width:76px}}
+@media print{.res .grande{font-size:14px}}
+#nao th{white-space:normal;vertical-align:bottom}
+#nao td.n{max-width:170px}
+@media print{#nao td.n{min-width:130px;max-width:none}#nao table{font-size:9px}#nao td,#nao th{padding:2px 3px;white-space:normal}}
+.grupo button.ano{font-weight:700;color:var(--ink)}
+.grupo.meses button{padding:6px 9px}
+.graf.muitos .val{display:none}
+@media screen{#nao td.n{white-space:normal;min-width:150px;line-height:1.3}}
+.tagline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.mostrando{font-style:normal;font-size:1rem;color:var(--ink);padding:5px 12px;border-radius:8px;border:2px solid var(--cor);background:color-mix(in srgb,var(--cor) 12%,var(--surface));-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mostrando.filtrado{border-color:#b7791f;background:color-mix(in srgb,#f0b429 32%,var(--surface))}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <h1>Vendas por Mês</h1>
+    <input id="login-user" name="username" placeholder="usuário" autocomplete="username" autocapitalize="none" required>
+    <input id="login-pass" name="password" type="password" placeholder="senha" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <span id="login-msg"></span>
+  </form>
+</div>
+<div class="wrap">
+  <header class="masthead">
+    <h1>Vendas <span>— por Mês</span> <small class="ver">v4</small></h1>
+    <div class="meta"><span class="chip-co" id="chip">Total</span><span id="hoje"></span><button class="btn no-print" id="atualizar" type="button">Atualizar</button><button class="btn no-print" id="imprimir" type="button">Imprimir / PDF</button></div>
+  </header>
+  <p class="tagline" id="sub">Pedidos emitidos, entregues ou não · versão v4</p>
+  <div class="barra no-print" id="barra"></div>
+  <div id="corpo"><div class="card">Carregando…</div></div>
+  <p class="rodape">Vendas por Mês · versão v4 · criado em 07/12/26 <span id="atual"></span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+</div>
+<script>if(location.protocol==='file:')Object.defineProperty(window,'caches',{value:undefined}); // teste pelo computador: sem copia local</script>
+<script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
+<script>
+const URL_DADOS = 'https://auto.ialink.com.br/webhook/painel-vendedor';
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const UNID = {pecas:'peças',acess:'acessórios',arame_kg:'kg de arame',metros:'metros',un:'unidades',kg:'t'};
+const CORES = {'BB':'#8a5cd1','BNZ METAIS':'#2a78d6','CIAPLAC':'#eb6834'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const curto = n => n >= 1e6 ? (n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi' : n >= 1e3 ? Math.round(n/1e3)+' mil' : Math.round(n)+'';
+const num = (n,c=0) => n.toLocaleString('pt-BR',{maximumFractionDigits:c});
+const data2 = s => s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(2,4) : '—';
+const iso = (a,m,d) => new Date(Date.UTC(a,m,d)).toISOString().slice(0,10);   // m comeca em 0
+const hojeSP = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());
+const soma = (l,f) => l.reduce((t,x) => t + f(x), 0);
+let D = null, EMP = 'Total', SEL = [hojeSP.slice(0,7)], COMPARAR = false;
+let SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}, QTD_NAO = 0;
+const ORD = {};
+
+function intervalo(per, mes){
+  const a = +mes.slice(0,4), m = +mes.slice(5,7)-1;
+  const [ini, n, nome] = per === 'mes' ? [m,1,MESES[m]+'/'+String(a).slice(2)]
+    : per === 'tri' ? [m - m%3, 3, (Math.floor(m/3)+1)+'º trimestre/'+String(a).slice(2)]
+    : per === 'sem' ? [m - m%6, 6, (m<6?1:2)+'º semestre/'+String(a).slice(2)]
+    : [0,12,'ano '+a];
+  return {de: iso(a,ini,1), ate: iso(a,ini+n,0), nome};
+}
+const anoAntes = s => { const a = +s.slice(0,4)-1, m = +s.slice(5,7), d = +s.slice(8,10); return iso(a, m-1, Math.min(d, new Date(Date.UTC(a,m,0)).getUTCDate())); };
+const daEmpresa = () => D.pedidos.filter(p => EMP === 'Total' || p.empresa === EMP);
+const entre = (l,de,ate) => l.filter(p => p.data >= de && p.data <= ate);
+const nomeCli = c => (D.clientes[c] || {}).nome || '(sem nome)';
+const regiao = c => (D.clientes[c] || {}).regiao || 'Sem região';
+
+function agrupa(lista, chave, inicia, acumula){
+  const m = new Map();
+  lista.forEach(x => { const k = chave(x); if (!m.has(k)) m.set(k, inicia(x)); acumula(m.get(k), x); });
+  return Array.from(m.values());
+}
+
+// tabela com colunas ordenaveis. col = [titulo, valor(linha), formato, classe]
+function tabela(id, cols, linhas, padrao, limite){
+  const o = ORD[id] || (ORD[id] = {c: padrao, d: -1});
+  let l = linhas.slice().sort((x,y) => { const a = cols[o.c][1](x), b = cols[o.c][1](y); return (typeof a === 'string' ? a.localeCompare(b,'pt-BR') : a - b) * o.d; });
+  // o "top" e sempre pelo valor; a ordenacao so reorganiza os que ja estao no top
+  if (limite) { const top = new Set(linhas.slice().sort((x,y) => cols[padrao][1](y) - cols[padrao][1](x)).slice(0,limite)); l = l.filter(x => top.has(x)); }
+  if (!l.length) return '<p class="legenda">Nada neste período.</p>';
+  return '<div class="rolar"><table><tr>' + cols.map((c,i) => `<th class="${c[3]?'t':''}" data-t="${id}" data-c="${i}" data-dir="${linhas.length && typeof c[1](linhas[0]) === 'string' ? 1 : -1}">${c[0]}${o.c===i ? (o.d<0?' ▼':' ▲') : ''}</th>`).join('') + '</tr>' +
+    l.map(x => '<tr>' + cols.map(c => { const v = c[1](x); const txt = c[2] ? c[2](v) : v; return `<td class="${c[3]||''}"${c[3]==='n'?` title="${esc(txt)}"`:''}>${c[4] ? c[4](x) : esc(txt)}</td>`; }).join('') + '</tr>').join('') + '</table></div>';
+}
+
+const mesMais = (mes, n) => iso(+mes.slice(0,4), +mes.slice(5,7)-1+n, 1).slice(0,7);
+const nomeMes = m => MESES[+m.slice(5)-1] + '/' + m.slice(2,4);
+const ultimo = () => SEL[SEL.length-1];
+const noPeriodo = lista => { const s = new Set(SEL); return lista.filter(p => s.has(p.data.slice(0,7))); };
+function nomePeriodo(){
+  if (anoInteiro()) return anosSel().length === 1 ? 'ano ' + anosSel()[0] : anosSel().join(' e ');
+  if (SEL.length === 1) return nomeMes(SEL[0]);
+  const seguidos = SEL.every((m,i) => !i || m === mesMais(SEL[i-1], 1));
+  return seguidos ? nomeMes(SEL[0]) + ' a ' + nomeMes(ultimo()) : SEL.map(nomeMes).join(', ');
+}
+// atalhos do filtro: [rotulo, lista de meses]
+function atalhos(){
+  const hoje = hojeSP.slice(0,7), ult = n => Array.from({length:n}, (_,i) => mesMais(hoje, i-n+1));
+  return [['Mês atual', ult(1)], ['Últ. 3 meses', ult(3)], ['Últ. 6 meses', ult(6)], ['Últ. 12 meses', ult(12)], ['Este ano', ult(+hoje.slice(5))]];
+}
+function filtro(){
+  const anos = Array.from(new Set(D.pedidos.map(p => +p.data.slice(0,4)).concat(+hojeSP.slice(0,4)))).sort();
+  const igual = l => l.join() === SEL.join();
+  return '<span class="grupo">' + D.empresas.concat('Total').map(e => `<button data-emp="${esc(e)}" class="${e===EMP?'on':''}">${esc(e)}</button>`).join('') + '</span>' +
+    '<span class="grupo">' + atalhos().map(([n,l],i) => `<button data-atalho="${i}" class="${igual(l)?'on':''}">${n}</button>`).join('') + '</span>' +
+    '<button class="btn" id="limpar" type="button">&#10005; Limpar filtro</button>' +
+    `<span class="grupo">${anos.map(a => `<button data-ano="${a}" class="ano ${anosSel().includes(a)?'on':''}">${a}</button>`).join('')}</span>` +
+    '<span class="grupo meses">' + MESES.map((n,i) => { const mm = String(i+1).padStart(2,'0');
+      const existe = anosSel().some(a => mesesDoAno(a).includes(a+'-'+mm)), on = !anoInteiro() && SEL.some(m => m.slice(5) === mm);
+      return `<button data-mes="${mm}" class="${on?'on':''}" ${existe ? '' : 'disabled style="opacity:.35"'}>${n[0].toUpperCase()+n.slice(1)}</button>`; }).join('') + '</span>';
+}
+const anosSel = () => Array.from(new Set(SEL.map(m => +m.slice(0,4))));
+const anoInteiro = () => anosSel().flatMap(a => mesesDoAno(a)).join() === SEL.join();const mesesDoAno = a => Array.from({length:12}, (_,i) => a+'-'+String(i+1).padStart(2,'0')).filter(m => m <= hojeSP.slice(0,7));
+function volumeTxt(l){
+  const q = {}; l.forEach(p => p.itens.forEach(it => { if (it.u) q[it.u] = (q[it.u]||0) + it.q; }));
+  const um = u => u === 'kg' ? num(q[u]/1000,2)+' t' : num(q[u])+' '+UNID[u];
+  const principal = ['kg','pecas','metros','un'].find(u => q[u]);
+  return {principal: principal ? um(principal) : '—', resto: Object.keys(q).filter(u => u !== principal).map(um).join(' · ')};
+}
+// o numero que se decora: valor e volume lado a lado
+function resumo(l){
+  const emps = EMP === 'Total' ? D.empresas : [EMP];
+  // no Total, tudo em colunas: valor e volume alinhados pela direita
+  const dados = emps.map(e => { const le = l.filter(p => p.empresa === e); return {e, valor: brl(soma(le, p => p.valor)), v: volumeTxt(le)}; });
+  const linhas = EMP === 'Total'
+    ? '<table class="res">' + dados.map(d => { const [qtd, ...un] = d.v.principal.split(' ');
+        return `<tr><th>${esc(d.e)}</th><td class="grande">${d.valor}</td><td class="grande qtd">${qtd}</td><td class="grande un">${un.join(' ')}</td><td class="extra">${d.v.resto ? '+ ' + d.v.resto : ''}</td></tr>`; }).join('') +
+      `<tr><th>Total</th><td class="grande">${brl(soma(l, p => p.valor))}</td><td></td><td></td><td></td></tr></table>`
+    : dados.map(d => `<div class="linha-r"><span class="grande">${d.valor}</span><span class="grande">${d.v.principal}</span>${d.v.resto?`<span class="extra">+ ${d.v.resto}</span>`:''}</div>`).join('');
+  const total = soma(l, p => p.valor), fim = intervalo('mes', ultimo()).ate;
+  const base = new Set(entre(daEmpresa(), anoAntes(fim), fim).map(p => p.cliente)), compraram = new Set(l.map(p => p.cliente));
+  return `<div class="card resumo ${EMP==='Total'?'medio':''}"><h2>Vendido em ${nomePeriodo()}${SEL.includes(hojeSP.slice(0,7))?'<span class="tag">parcial</span>':''}</h2>${linhas}` +
+    `<div class="extra">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'} · médio ${brl(l.length ? total/l.length : 0)} · positivação: ${compraram.size} de ${base.size} clientes dos últimos 12 meses</div></div>`;
+}
+
+function comparacao(){
+  return `<details id="comparar" ${COMPARAR?'open':''}><summary>Comparar trimestre, semestre e ano</summary><div class="tiles">` + ['tri','sem','ano'].map(k => {
+    const i = intervalo(k, ultimo()), l = entre(daEmpresa(), i.de, i.ate), v = soma(l, p => p.valor);
+    const parcial = i.ate >= hojeSP, corte = parcial ? hojeSP : i.ate;
+    const ant = soma(entre(daEmpresa(), anoAntes(i.de), anoAntes(corte)), p => p.valor);
+    const dif = ant ? `${v >= ant ? '▲' : '▼'} ${num(Math.abs(v/ant-1)*100)}% sobre o ano anterior` : 'sem dado do ano anterior';
+    return `<div class="tile"><div class="r">${i.nome}${parcial?'<span class="tag">parcial</span>':''}</div><div class="v">${brl(v)}</div><div class="d">${l.length} pedidos</div><div class="d">${dif}</div></div>`;
+  }).join('') + '</div></details>';
+}
+
+function grafico(){
+  const dist = (+ultimo().slice(0,4) - +SEL[0].slice(0,4))*12 + +ultimo().slice(5) - +SEL[0].slice(5) + 1, N = Math.min(24, Math.max(12, dist));
+  const pts = Array.from({length:N}, (_,k) => { const m = mesMais(ultimo(), k-N+1); return {m, v: soma(daEmpresa().filter(p => p.data.slice(0,7) === m), p => p.valor)}; });
+  const max = Math.max(1, ...pts.map(p => p.v)), alt = v => Math.max(0, v)/max*90, on = m => SEL.includes(m) ? 'on' : '';
+  return `<div class="card"><h2>Vendas mês a mês (${N} meses)</h2><div class="graf ${N>14?'muitos':''}">` + pts.map(p => `<div class="col ${on(p.m)}" title="${brl(p.v)}"><span class="val">${p.v?curto(p.v):''}</span><i style="height:${alt(p.v)}px"></i></div>`).join('') +
+    `<svg viewBox="0 0 ${N*100} 90" preserveAspectRatio="none"><polyline points="${pts.map((p,k) => (k*100+50)+','+(90-alt(p.v))).join(' ')}"/></svg></div>` +
+    '<div class="eixo">' + pts.map(p => `<span class="${on(p.m)}">${MESES[+p.m.slice(5)-1]}<br>${p.m.slice(2,4)}</span>`).join('') + '</div></div>';
+}
+function rankings(l){
+  const total = soma(l, p => p.valor) || 1, T = EMP === 'Total';
+  const pct = v => num(v/total*100,1)+'%';
+  const cli = agrupa(l, p => p.cliente, p => ({c:p.cliente, n:0, v:0}), (g,p) => { g.n++; g.v += p.valor; });
+  const itens = []; l.forEach(p => p.itens.forEach(it => itens.push({...it, empresa:p.empresa, pedido:p.pedido})));
+  const prods = agrupa(itens.filter(it => it.u), it => it.empresa+'|'+it.p, it => ({p:it.p, e:it.empresa, u:it.u, q:0, v:0, ped:new Set()}), (g,it) => { g.q += it.q; g.v += it.v; g.ped.add(it.pedido); });
+  const cats = agrupa(itens, it => (D.produtos[it.p]||{}).categoria || 'Sem categoria', it => ({k:(D.produtos[it.p]||{}).categoria || 'Sem categoria', v:0}), (g,it) => g.v += it.v);
+  cats.forEach(c => { if (c.k === 'SERVICO') c.k = 'Descontos e serviços'; });
+  const regs = agrupa(l, p => regiao(p.cliente), p => ({k:regiao(p.cliente), n:new Set(), v:0}), (g,p) => { g.n.add(p.cliente); g.v += p.valor; });
+  const nomeP = g => { const x = D.produtos[g.p] || {}; return (x.codigo ? '['+x.codigo+'] ' : '') + (x.nome || '') + (T ? ' · '+g.e : ''); };
+  return '<div class="duas">' +
+    '<div class="card"><h2>10 principais clientes</h2>' + tabela('cli', [['Cliente', g => nomeCli(g.c), null, 'n'], ['Pedidos', g => g.n], ['Valor', g => g.v, brl], ['%', g => g.v, pct]], cli, 2, 10) + '</div>' +
+    '<div class="card"><h2>Clientes por região</h2>' + tabela('reg', [['Região', g => g.k, null, 'n'], ['Clientes', g => g.n.size], ['Valor', g => g.v, brl], ['%', g => g.v, pct]], regs, 2) + '</div>' +
+    '<div class="card"><h2>10 principais produtos</h2>' + tabela('prod', [['Produto', nomeP, null, 'p'], ['Qtde', g => g.q, v => num(v)], ['Pedidos', g => g.ped.size], ['Valor', g => g.v, brl]], prods, 3, 10) + '</div>' +
+    '<div class="card"><h2>Produtos por categoria</h2>' + tabela('cat', [['Categoria', g => g.k, null, 'n'], ['Valor', g => g.v, brl], ['%', g => g.v, pct]], cats, 1) + '</div></div>';
+}
+
+function telefone(z){
+  let n = String(z || '').match(/(?:phone=|wa\.me\/)(\d+)/); n = n ? n[1] : String(z || '').replace(/\D/g,'');
+  if (n.length === 10 || n.length === 11) n = '55' + n;
+  return n.length >= 12 && n.length <= 13 ? n : '';
+}
+// celular abre o aplicativo; computador abre o WhatsApp Web
+function botaoZap(z){
+  const n = telefone(z); if (!n) return 'sem número';
+  const url = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'https://wa.me/' + n : 'https://web.whatsapp.com/send?phone=' + n;
+  return `<a class="zap" href="${url}" target="_blank" rel="noopener">WhatsApp</a><span class="so-papel">${n.slice(2)}</span>`;
+}
+// estagio do cadastro (o mesmo do Copiloto); sem cadastro, vale o tempo sem comprar
+function situacaoDe(g){
+  const e = String((D.situacao || {})[g.k] || '').toLowerCase();
+  if (e.includes('inativ')) return 'Inativo';
+  if (e.includes('negocia')) return 'Em negociação';
+  if (e.includes('sem movimenta')) return 'Sem movimentação';
+  if (e.includes('ativo')) return 'Ativo';
+  return g.dias < 30 ? 'Ativo' : g.dias < 60 ? 'Sem movimentação' : 'Inativo';
+}
+
+function botoesOrdem(cols){
+  const atual = ORD.nao || {c: cols.length-1, d: -1};
+  return [['Cliente','Cliente',1],['Nome fantasia','Nome fantasia',1],['Cidade','Cidade',1],['Estado','UF',1],['Dias sem comprar','Dias desde a última compra',-1],['Média','Média por mês comprado',-1]].map(([rotulo, titulo, dir]) => {
+    const c = cols.findIndex(x => x[0] === titulo), on = atual.c === c;
+    return `<button type="button" data-t="nao" data-c="${c}" data-dir="${dir}" class="${on?'on':''}">${rotulo}${on ? (atual.d < 0 ? ' ▼' : ' ▲') : ''}</button>`;
+  }).join('');
+}
+
+function naoCompraram(){
+  const ini = SEL[0], a = +ini.slice(0,4), m = +ini.slice(5,7)-1;
+  const de = iso(a, m-12, 1), vespera = iso(a, m, 0);
+  const chave = p => p.empresa+'|'+p.cliente;
+  const noMes = new Set(noPeriodo(daEmpresa()).map(chave));
+  const ultima = {}; daEmpresa().forEach(p => { const k = chave(p); if (!ultima[k] || p.data > ultima[k]) ultima[k] = p.data; });
+  const todos = agrupa(entre(daEmpresa(), de, vespera).filter(p => !noMes.has(chave(p))), chave, p => ({k:chave(p), c:p.cliente, e:p.empresa, v:0, meses:new Set()}), (g,p) => { g.v += p.valor; g.meses.add(p.data.slice(0,7)); });
+  todos.forEach(g => { g.ult = ultima[g.k]; g.dias = Math.round((Date.parse(hojeSP) - Date.parse(g.ult))/864e5); g.sit = situacaoDe(g); });
+  const lista = todos.filter(g => SIT[g.sit]);
+  QTD_NAO = lista.length;
+  const cad = g => D.clientes[g.c] || {};
+  const cols = [['Cliente', g => nomeCli(g.c), null, 'n'], ['Nome fantasia', g => cad(g).fantasia || '—', null, 'n'], ['Cidade', g => cad(g).cidade || '—', null, 't'], ['UF', g => cad(g).uf || '—', null, 't'], ['WhatsApp', g => telefone(cad(g).zap), null, 't', g => botaoZap(cad(g).zap)], ['Situação hoje', g => g.sit, null, 't'], ['Última compra', g => g.ult, data2], ['Dias desde a última compra', g => g.dias], ['Média por mês comprado', g => g.v/g.meses.size, brl]];
+  if (EMP === 'Total') cols.splice(1, 0, ['Representada', g => g.e, null, 't']);
+  const filtros = Object.keys(SIT).map(s => `<label><input type="checkbox" data-sit="${s}" ${SIT[s]?'checked':''}> ${s} (${todos.filter(g => g.sit===s).length})</label>`).join('');
+  const mostrando = Object.keys(SIT).filter(s => SIT[s]).join(', ') || 'nenhuma situação';
+  return `<div class="card" id="nao"><h2>Quem não comprou em ${nomePeriodo()}${SEL.includes(hojeSP.slice(0,7)) ? ' (mês ainda em andamento)' : ''}: ${lista.length}</h2><div class="filtros no-print">${filtros}</div><div class="barra no-print"><span class="legenda">Ordenar por:</span><span class="grupo">${botoesOrdem(cols)}</span></div><p class="legenda">Compraram nos 12 meses antes do período e não têm pedido nele. Mostrando: ${mostrando}.</p>${tabela('nao', cols, lista, cols.length-1)}</div>`;
+}
+
+function desenha(){
+  document.documentElement.style.setProperty('--cor', CORES[EMP] || '#2b5f73');
+  $('chip').textContent = EMP; $('hoje').textContent = data2(hojeSP);
+  const l = noPeriodo(daEmpresa());
+  $('barra').innerHTML = filtro();
+  const filtrado = SEL.join() !== hojeSP.slice(0,7);
+  $('sub').innerHTML = `<span class="mostrando ${filtrado?'filtrado':''}">${filtrado?'FILTRADO':'MÊS ATUAL'}: <b>${esc(nomePeriodo())}</b> · <b>${esc(EMP)}</b></span><span>Pedidos emitidos, entregues ou não</span>`;
+  const listaNao = naoCompraram();
+  $('corpo').innerHTML = '<div class="topo">' + resumo(l) + 
+    `<button class="atalho no-print" id="atalho-nao" type="button"><span>NÃO COMPRARAM NO PERÍODO</span><b>${QTD_NAO}</b><span>↓ abrir lista</span></button></div>` + comparacao() + grafico() + rankings(l) + listaNao +
+    '<div class="card legenda"><b>Regras deste relatório:</b> pedidos confirmados, contados pela data do pedido (entregues ou não) · <b>sem frete</b> · pedido Complementar <b>entra</b> · Troca <b>não entra</b> · descontos abatem o valor · ticket médio = valor ÷ pedidos · "parcial" = período ainda em andamento; a comparação usa o mesmo trecho do ano anterior · situação = estágio atual do cliente no cadastro comercial (o mesmo do Copiloto); sem cadastro, pelo tempo sem comprar.</div>';
+  $('atual').textContent = D.atualizado_em ? '· atualizado ' + data2(D.atualizado_em) : '';
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-emp],[data-atalho],[data-ano],[data-mes],[data-t],#imprimir,summary,#atualizar,#atalho-nao,#limpar');
+  if (!t) return;
+  if (t.tagName === 'SUMMARY') { COMPARAR = !t.parentNode.open; return; }
+  if (t.id === 'imprimir') return window.print();
+  if (t.id === 'atualizar') return carregar();
+  if (t.id === 'limpar') { SEL = [hojeSP.slice(0,7)]; Object.keys(ORD).forEach(k => delete ORD[k]); SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}; return desenha(); }
+  if (t.id === 'atalho-nao') return $('nao').scrollIntoView({behavior:'smooth'});
+  if (t.dataset.emp) { EMP = t.dataset.emp; Object.keys(ORD).forEach(k => delete ORD[k]); }
+  else if (t.dataset.atalho) { SEL = atalhos()[+t.dataset.atalho][1]; }
+  else if (t.dataset.ano) {   // ano = ano inteiro; com ano inteiro marcado, o outro ano soma
+    const a = +t.dataset.ano;
+    let anos = !anoInteiro() ? [a] : anosSel().includes(a) ? anosSel().filter(x => x !== a) : anosSel().concat(a);
+    if (!anos.length) anos = [a];
+    SEL = anos.sort().flatMap(x => mesesDoAno(x));
+  }
+  else if (t.dataset.mes) {   // mes = so ele; os proximos somam ou tiram, dentro dos anos marcados
+    const mm = t.dataset.mes, anos = anosSel(), doMes = anos.flatMap(a => mesesDoAno(a)).filter(m => m.slice(5) === mm);
+    let novo = anoInteiro() ? doMes : SEL.some(m => m.slice(5) === mm) ? SEL.filter(m => m.slice(5) !== mm) : SEL.concat(doMes).sort();
+    if (!novo.length) novo = anos.flatMap(a => mesesDoAno(a));
+    SEL = novo;
+  }
+  else { const id = t.dataset.t, c = +t.dataset.c, o = ORD[id]; ORD[id] = {c, d: o && o.c === c ? -o.d : +(t.dataset.dir || -1)}; }
+  desenha();
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.sit) { SIT[e.target.dataset.sit] = e.target.checked; desenha(); }
+});
+let creds = null; try { creds = JSON.parse(localStorage.getItem('pv_auth') || 'null'); } catch(e){}
+function mostraLogin(msg){ $('login').hidden = false; $('login-msg').textContent = msg || ''; }
+function avisa(msg){ $('barra').innerHTML = ''; $('corpo').innerHTML = `<div class="card">${esc(msg)}</div>`; }
+async function carregar(){
+  $('login').hidden = true; avisa('Carregando…');
+  try {
+    const r = await fetch(URL_DADOS + '?' + new URLSearchParams({painel:'vendas_mes', user:creds.user, pass:creds.pass}), {cache:'no-store'});
+    const d = await r.json();
+    if (d.erro_permissao) return avisa('Este login não tem acesso a Vendas por Mês.');
+    if (d.erro) { localStorage.removeItem('pv_auth'); return mostraLogin('Usuário ou senha errado.'); }
+    if (!r.ok || !Array.isArray(d.pedidos) || !Array.isArray(d.empresas)) throw new Error('resposta');
+    D = d; desenha();
+  } catch(e){ avisa('Não consegui carregar as vendas agora. Atualize a página em alguns minutos.'); }
+}
+$('login-form').addEventListener('submit', e => {
+  e.preventDefault();
+  creds = {user: $('login-user').value.trim(), pass: $('login-pass').value};
+  localStorage.setItem('pv_auth', JSON.stringify(creds));
+  carregar();
+});
+if (creds && creds.user) carregar(); else mostraLogin();
+</script>
+</body>
+</html>
