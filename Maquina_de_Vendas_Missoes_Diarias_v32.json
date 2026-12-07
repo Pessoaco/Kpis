@@ -1,0 +1,1132 @@
+{
+    "name":  "Maquina_de_Vendas_Missoes_Diarias_v32",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 7 * * 1-5"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000001",
+                      "name":  "01 — Trigger Diário 07h (dias úteis)",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       240,
+                                       300
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "GET",
+                                         "url":  "https://api.ialink.com.br/instance/connectionState/whatsapp3",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "apikey",
+                                                                                         "value":  "t9HxyoSu7j7nmbd3oeEt4HrjtdloCpAV"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000018",
+                      "name":  "01b — Verifica Status WhatsApp3",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       360,
+                                       300
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "strict"
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "cond-whatsapp3-conectado",
+                                                                                   "leftValue":  "={{ $json.instance?.state || $json.state || \u0027\u0027 }}",
+                                                                                   "rightValue":  "open",
+                                                                                   "operator":  {
+                                                                                                    "type":  "string",
+                                                                                                    "operation":  "equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000019",
+                      "name":  "01c — Se WhatsApp3 Conectado",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       480,
+                                       300
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://api.ialink.com.br/message/sendText/leidipessoalzap",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "apikey",
+                                                                                         "value":  "0636E0503173-498D-BC7F-A52258D17C6E"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify({ number: \u00275519974038404\u0027, text: \u0027⚠️ ATENÇÃO: WhatsApp3 (grupo BNZ/CIAPLAC) está desconectado.\\n\\nAs missões de hoje NÃO foram enviadas pro Daniel.\\n\\nReconecta a instância whatsapp3 e rode o fluxo \"Máquina de Vendas - Missões Diárias\" manualmente no n8n.\u0027, linkPreview: false }) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000020",
+                      "name":  "01d — Envia Alerta pra Leidi (Zap Leidi)",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       600,
+                                       460
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "custom",
+                                         "customResource":  "x_inteligencia_comerci",
+                                         "operation":  "getAll",
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "fieldsList":  [
+                                                                            "id",
+                                                                            "x_name",
+                                                                            "x_studio_company_id",
+                                                                            "x_studio_contato",
+                                                                            "x_studio_situacao_comercial",
+                                                                            "x_studio_ciclo_dias",
+                                                                            "x_studio_dias_de_atraso",
+                                                                            "x_studio_contato_preventivo",
+                                                                            "x_studio_proxima_compra",
+                                                                            "x_studio_ultimo_pedido",
+                                                                            "x_studio_oportunidade_vinculada",
+                                                                            "x_studio_resultado_do_ultimo_contato",
+                                                                            "x_studio_estagio_funil"
+                                                                        ]
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000002",
+                      "name":  "02 — Odoo: Busca Inteligência Comercial",
+                      "type":  "n8n-nodes-base.odoo",
+                      "typeVersion":  1,
+                      "position":  [
+                                       720,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "credentials":  {
+                                          "odooApi":  {
+                                                          "id":  "BuUkoUMuHyBJWafQ",
+                                                          "name":  "Odoo"
+                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "custom",
+                                         "customResource":  "res.partner",
+                                         "operation":  "getAll",
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "fieldsList":  [
+                                                                            "id",
+                                                                            "name",
+                                                                            "phone",
+                                                                            "category_id",
+                                                                            "city",
+                                                                            "state_id",
+                                                                            "x_studio_nome_fantasia",
+                                                                            "function",
+                                                                            "parent_id"
+                                                                        ]
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000003",
+                      "name":  "03 — Odoo: Busca Contatos (Telefone e Marcadores)",
+                      "type":  "n8n-nodes-base.odoo",
+                      "typeVersion":  1,
+                      "position":  [
+                                       960,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "executeOnce":  true,
+                      "credentials":  {
+                                          "odooApi":  {
+                                                          "id":  "BuUkoUMuHyBJWafQ",
+                                                          "name":  "Odoo"
+                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "custom",
+                                         "customResource":  "res.partner.category",
+                                         "operation":  "getAll",
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "fieldsList":  [
+                                                                            "id",
+                                                                            "name"
+                                                                        ]
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000004",
+                      "name":  "04 — Odoo: Busca Nomes dos Marcadores",
+                      "type":  "n8n-nodes-base.odoo",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1200,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "executeOnce":  true,
+                      "credentials":  {
+                                          "odooApi":  {
+                                                          "id":  "BuUkoUMuHyBJWafQ",
+                                                          "name":  "Odoo"
+                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// ====== MODO TESTE ======\n// Pra testar com um cliente só, coloca o ID do contato dele aqui (o número que aparece\n// na URL quando você abre o contato na Odoo, ex: .../contacts/508 -\u003e ID é 508).\n// Enquanto estiver preenchido: a mensagem vai pro SEU número (não pro grupo), mas continua\n// sendo enviada pelo whatsapp3 (não pela Zap Leidi) — assim o webhook de resposta, que só\n// escuta o whatsapp3, continua funcionando durante o teste.\n// Pra rodar pra todo mundo e voltar ao normal (grupo), deixe null.\nconst FILTRO_TESTE_CONTATO_ID = null;\nconst NUMERO_TESTE_LEIDI = \u00275519974038404\u0027;\n\n// ====== FILTRO DE SITUAÇÃO (pra mandar só uma onda hoje, ex: segurar Recuperação pra amanhã) ======\n// Deixe \u0027Contato Preventivo\u0027, \u0027Recuperação\u0027, ou null (manda as duas, comportamento normal).\nconst FILTRO_SITUACAO = null;\n\n// Resultado que, se já estiver gravado no cliente, bloqueia nova missão dentro do MESMO ciclo\n// (remendo urgente — ver observação no fim do arquivo sobre a limitação disso).\nconst RESULTADO_JA_CONTATADO = \u0027💬 Contato Feito\u0027;\n\nconst PREFIXO_TESTE = FILTRO_TESTE_CONTATO_ID ? \u0027⚠️ TESTE — \u0027 : \u0027\u0027;\n\nconst GRUPOS = {\n  \u0027BNZ METAIS\u0027: \u0027120363429759851747@g.us\u0027,\n  \u0027CIAPLAC\u0027: \u0027120363429136031792@g.us\u0027\n};\n\nconst registros = $(\u002702 — Odoo: Busca Inteligência Comercial\u0027).all().map(i =\u003e i.json);\nconst contatos = $(\u002703 — Odoo: Busca Contatos (Telefone e Marcadores)\u0027).all().map(i =\u003e i.json);\nconst tags = $(\u002704 — Odoo: Busca Nomes dos Marcadores\u0027).all().map(i =\u003e i.json);\n\nconst nomeTagPorId = {};\nfor (const t of tags) nomeTagPorId[t.id] = t.name;\n\nconst contatoPorId = {};\nfor (const c of contatos) contatoPorId[c.id] = c;\n\nfunction ehCliente(contatoId) {\n  const c = contatoPorId[contatoId];\n  if (!c) return false;\n  const tagIds = c.category_id || [];\n  // IDs fixos das categorias de CLIENTE (nao dependem do nome, que ja foi renomeado de CLIENTE para CLI):\n  // 32 DRY CLI ACO, 43 DRY CLI ACO INAT, 5 PVC CLI, 12 PVC CLI INAT, 29 PVC CLI RJ, 41 PVC CLI LIT, 33 BB CLI ACO, 82 BB CLI INATIVO\n  const CATEGORIAS_CLIENTE = [32, 43, 5, 12, 29, 41, 33, 82];\n  if (tagIds.some(id =\u003e CATEGORIAS_CLIENTE.includes(id))) return true;\n  // reserva por nome, pra marcador de cliente novo que ainda nao entrou na lista acima\n  return tagIds.some(id =\u003e /\\b(CLI|CLIENTE)\\b/i.test(nomeTagPorId[id] || \u0027\u0027));\n}\n\n// \"NÃO FAZER CONTATO\" POR EMPRESA (27/11/26): o cliente fica de fora SÓ na empresa do registro quando tem\n// (1) o marcador geral, (2) o marcador \"\u003cprefixo da empresa\u003e NÃO FAZER CONTATO\" ou (3) o card daquela empresa no\n// estágio \"Não Fazer Contato\". Marcador de outra empresa é ignorado. Prefixo vem do cadastro da empresa na Odoo.\nconst semAcento = s =\u003e String(s || \u0027\u0027).normalize(\u0027NFD\u0027).replace(/[\\u0300-\\u036f]/g, \u0027\u0027).toUpperCase().trim();\nconst prefixoPorEmpresa = {};\nfor (const e of $(\u002704C — Odoo: Busca Empresas (Prefixo dos Marcadores)\u0027).all().map(i =\u003e i.json)) prefixoPorEmpresa[e.id] = semAcento(e.x_studio_prefixo_marcador || \u0027\u0027);\n\nfunction naoFazerContato(registro) {\n  if (semAcento(registro.x_studio_estagio_funil) === \u0027NAO FAZER CONTATO\u0027) return true;\n  const c = contatoPorId[registro.x_studio_contato ? registro.x_studio_contato[0] : null];\n  if (!c) return false;\n  const prefixo = prefixoPorEmpresa[registro.x_studio_company_id ? registro.x_studio_company_id[0] : null];\n  return (c.category_id || []).some(id =\u003e {\n    const nome = semAcento(nomeTagPorId[id]);\n    if (id === 23 || nome.startsWith(\u0027NAO FAZER CONTATO\u0027)) return true;\n    if (!nome.includes(\u0027NAO FAZER CONTATO\u0027)) return false;\n    if (!prefixo) return true;   // empresa sem prefixo conhecido: por segurança, não envia\n    return nome.startsWith(prefixo + \u0027 NAO FAZER CONTATO\u0027);\n  });\n}\n\nfunction acharComprador(contatoId) {\n  const filhos = contatos.filter(c =\u003e c.parent_id \u0026\u0026 c.parent_id[0] === contatoId);\n  return filhos.find(c =\u003e (c.function || \u0027\u0027).toLowerCase().includes(\u0027compras\u0027)) || null;\n}\n\nfunction montaLinkZap(telefoneCru) {\n  let numeros = String(telefoneCru || \u0027\u0027).replace(/\\D/g, \u0027\u0027);\n  if (!numeros) return \u0027\u0027;\n  if (!numeros.startsWith(\u002755\u0027)) numeros = \u002755\u0027 + numeros;\n  return \u0027https://wa.me/\u0027 + numeros;\n}\n\nfunction formataData(dataStr) {\n  if (!dataStr) return \u0027sem histórico\u0027;\n  const partes = String(dataStr).split(\u0027-\u0027);\n  if (partes.length !== 3) return dataStr;\n  return `${partes[2]}/${partes[1]}/${partes[0]}`;\n}\n\nlet missoes = registros.filter(r =\u003e\n  r.x_studio_situacao_comercial === \u0027Contato Preventivo\u0027 ||\n  r.x_studio_situacao_comercial === \u0027Recuperação\u0027\n);\n\n// Remendo urgente: não repete missão pro Daniel se ele já confirmou contato feito nesse cliente.\n// LIMITAÇÃO CONHECIDA: esse campo não é limpo automaticamente quando um ciclo novo começa —\n// então se o cliente comprar de novo daqui a meses e cair em Contato Preventivo outra vez,\n// esse mesmo \"Contato Feito\" antigo vai continuar bloqueando. Resolver direito na Fase 5.\nmissoes = missoes.filter(r =\u003e r.x_studio_resultado_do_ultimo_contato !== RESULTADO_JA_CONTATADO);\n\nif (FILTRO_SITUACAO) {\n  missoes = missoes.filter(r =\u003e r.x_studio_situacao_comercial === FILTRO_SITUACAO);\n}\n\n// Só clientes de verdade (motor de Recorrência) — Prospecção é assunto separado, não vai pro Daniel\nmissoes = missoes.filter(m =\u003e {\n  const contatoId = m.x_studio_contato ? m.x_studio_contato[0] : null;\n  return contatoId \u0026\u0026 ehCliente(contatoId) \u0026\u0026 !naoFazerContato(m);\n});\n\nif (FILTRO_TESTE_CONTATO_ID) {\n  missoes = missoes.filter(m =\u003e {\n    const contatoId = m.x_studio_contato ? m.x_studio_contato[0] : null;\n    return contatoId === FILTRO_TESTE_CONTATO_ID;\n  });\n}\n\n// Duas ondas separadas: todo mundo de Contato Preventivo primeiro, só depois Recuperação —\n// pra não misturar os dois tipos de missão numa rajada só e confundir o Daniel.\nconst ORDEM_SITUACAO = { \u0027Contato Preventivo\u0027: 0, \u0027Recuperação\u0027: 1 };\nmissoes.sort((a, b) =\u003e (ORDEM_SITUACAO[a.x_studio_situacao_comercial] ?? 99) - (ORDEM_SITUACAO[b.x_studio_situacao_comercial] ?? 99));\n\nconst resultado = [];\n\nfor (const m of missoes) {\n  const empresaNome = m.x_studio_company_id ? m.x_studio_company_id[1] : \u0027\u0027;\n  if (!GRUPOS[empresaNome]) continue;\n\n  // Sem Oportunidade vinculada ainda não dá pra rastrear a resposta do Daniel depois — pula por enquanto\n  const oportunidadeId = m.x_studio_oportunidade_vinculada ? m.x_studio_oportunidade_vinculada[0] : null;\n  if (!oportunidadeId) continue;\n\n  const contatoId = m.x_studio_contato ? m.x_studio_contato[0] : null;\n  const contatoNome = m.x_studio_contato ? m.x_studio_contato[1] : \u0027Cliente\u0027;\n  const contato = contatoId ? contatoPorId[contatoId] : null;\n\n  const fantasia = contato ? (contato.x_studio_nome_fantasia || \u0027\u0027) : \u0027\u0027;\n  const cidade = contato ? (contato.city || \u0027\u0027) : \u0027\u0027;\n  const uf = contato \u0026\u0026 contato.state_id ? contato.state_id[1] : \u0027\u0027;\n\n  const comprador = contatoId ? acharComprador(contatoId) : null;\n  const nomeComprador = comprador ? comprador.name : \u0027\u0027;\n  const telefoneParaLigar = (comprador \u0026\u0026 comprador.phone) ? comprador.phone : (contato ? contato.phone : \u0027\u0027);\n  const linkZap = montaLinkZap(telefoneParaLigar);\n\n  const emoji = m.x_studio_situacao_comercial === \u0027Recuperação\u0027 ? \u0027🔴\u0027 : \u0027🟡\u0027;\n\n  const explicacaoRecuperacao = m.x_studio_situacao_comercial === \u0027Recuperação\u0027\n    ? `_(cliente não fez pedido na data prevista)_\\n`\n    : \u0027\u0027;\n\n  const texto = PREFIXO_TESTE + `📋 *${contatoNome}*\\n` +\n    `${emoji} ${empresaNome} - MISSÃO DE HOJE: ${m.x_studio_situacao_comercial}\\n` +\n    (fantasia ? `🏷️ Fantasia: ${fantasia}\\n` : \u0027\u0027) +\n    explicacaoRecuperacao +\n    (cidade ? `📍 ${cidade}${uf ? \u0027 - \u0027 + uf : \u0027\u0027}\\n` : \u0027\u0027) +\n    `\\n🕓 Data último pedido: ${formataData(m.x_studio_ultimo_pedido)}\\n` +\n    `Ciclo: ${m.x_studio_ciclo_dias} dias | Atraso: ${m.x_studio_dias_de_atraso} dias\\n\\n` +\n    (nomeComprador ? `👤 Comprador: ${nomeComprador}\\n` : \u0027\u0027) +\n    (telefoneParaLigar ? `📞 Ligar: ${telefoneParaLigar}\\n` : \u0027\u0027) +\n    (linkZap ? `💬 WhatsApp: ${linkZap}\\n` : \u0027_(sem telefone cadastrado)_\\n\u0027) +\n    `\\nResponda citando esta mensagem:\\n1 - Contato Feito / Falei recentemente\\n2 - Escalar pra Equipe`;\n\n  const destinoNumero = FILTRO_TESTE_CONTATO_ID ? NUMERO_TESTE_LEIDI : GRUPOS[empresaNome];\n\n  resultado.push({\n    json: {\n      empresa: empresaNome,\n      grupoId: destinoNumero,\n      texto,\n      contatoId,\n      intelComercialId: m.id,\n      oportunidadeId,\n      situacao: m.x_studio_situacao_comercial\n    }\n  });\n}\n\nreturn resultado;"
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000005",
+                      "name":  "05 — Monta Missões por Empresa",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1680,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://api.ialink.com.br/message/sendText/whatsapp3",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "apikey",
+                                                                                         "value":  "t9HxyoSu7j7nmbd3oeEt4HrjtdloCpAV"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify({ number: $json.grupoId, text: $json.texto, linkPreview: false }) }}",
+                                         "options":  {
+                                                         "batching":  {
+                                                                          "batch":  {
+                                                                                        "batchSize":  1,
+                                                                                        "batchInterval":  1500
+                                                                                    }
+                                                                      }
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000006",
+                      "name":  "06 — Envia WhatsApp pro Grupo",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       1920,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "set",
+                                         "key":  "={{ $json.key ? $json.key.id : \u0027\u0027 }}",
+                                         "value":  "={{ JSON.stringify({ contatoId: $(\u002705 — Monta Missões por Empresa\u0027).item.json.contatoId, intelComercialId: $(\u002705 — Monta Missões por Empresa\u0027).item.json.intelComercialId, oportunidadeId: $(\u002705 — Monta Missões por Empresa\u0027).item.json.oportunidadeId, empresa: $(\u002705 — Monta Missões por Empresa\u0027).item.json.empresa, texto: $(\u002705 — Monta Missões por Empresa\u0027).item.json.texto }) }}",
+                                         "keyType":  "automatic",
+                                         "expire":  true,
+                                         "ttl":  604800
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000007",
+                      "name":  "07 — Redis: Guarda ID da Mensagem",
+                      "type":  "n8n-nodes-base.redis",
+                      "typeVersion":  1,
+                      "position":  [
+                                       2160,
+                                       160
+                                   ],
+                      "credentials":  {
+                                          "redis":  {
+                                                        "id":  "bIQEhfyOr7EQG5xU",
+                                                        "name":  "Redis account"
+                                                    }
+                                      },
+                      "continueOnFail":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/session/authenticate",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "{\"jsonrpc\":\"2.0\",\"method\":\"call\",\"id\":1,\"params\":{\"db\":\"bnz-metais\",\"login\":\"daniel.medeiros647@gmail.com\",\"password\":\"Bnzmetais123@\"}}",
+                                         "options":  {
+                                                         "response":  {
+                                                                          "response":  {
+                                                                                           "fullResponse":  true
+                                                                                       }
+                                                                      }
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000008",
+                      "name":  "08a — Odoo: Autentica",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       2400,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "runOnceForEachItem",
+                                         "jsCode":  "// IMPORTANTE: esse node roda \"uma vez por item\" (mode runOnceForEachItem) — antes rodava\n// \"uma vez pra todos\" com $input.first(), o que descartava todo mundo menos o 1º cliente\n// do dia e por isso só ele ganhava Atividade criada na Odoo. Corrigido em 05/08/2026.\nconst authResp = $input.item.json;\n\nlet sessionId = authResp.body?.result?.session_id || \u0027\u0027;\nif (!sessionId) {\n  const setCookie = authResp.headers?.[\u0027set-cookie\u0027] || [];\n  const cookieStr = Array.isArray(setCookie) ? setCookie.join(\u0027;\u0027) : setCookie;\n  const m = cookieStr.match(/session_id=([^;]+)/);\n  sessionId = m ? m[1] : \u0027\u0027;\n}\n\nreturn { json: { _sessionId: sessionId } };"
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000009",
+                      "name":  "08b — Extrai Sessão",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2640,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/dataset/call_kw",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "={{ \u0027session_id=\u0027 + $json._sessionId }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify({ jsonrpc: \u00272.0\u0027, method: \u0027call\u0027, id: 4, params: { model: \u0027mail.activity\u0027, method: \u0027search_read\u0027, args: [[[\u0027res_model_id\u0027, \u0027=\u0027, 783], [\u0027res_id\u0027, \u0027=\u0027, $(\u002705 — Monta Missões por Empresa\u0027).item.json.oportunidadeId], [\u0027activity_type_id\u0027, \u0027=\u0027, 25]], [\u0027id\u0027]], kwargs: {} } }) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000024",
+                      "name":  "08c1 — Odoo: Busca Atividade Aberta",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       2880,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "options":  {
+                                                                            "caseSensitive":  true,
+                                                                            "leftValue":  "",
+                                                                            "typeValidation":  "loose"
+                                                                        },
+                                                            "conditions":  [
+                                                                               {
+                                                                                   "id":  "cond-sem-atividade-aberta",
+                                                                                   "leftValue":  "={{ Array.isArray($json.result) ? $json.result.length : -1 }}",
+                                                                                   "rightValue":  0,
+                                                                                   "operator":  {
+                                                                                                    "type":  "number",
+                                                                                                    "operation":  "equals"
+                                                                                                }
+                                                                               }
+                                                                           ],
+                                                            "combinator":  "and"
+                                                        },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000025",
+                      "name":  "08c2 — Se NÃO Tem Atividade Aberta",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       3120,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/dataset/call_kw",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "={{ \u0027session_id=\u0027 + $(\u002708b — Extrai Sessão\u0027).item.json._sessionId }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify({ jsonrpc: \u00272.0\u0027, method: \u0027call\u0027, id: 3, params: { model: \u0027mail.activity\u0027, method: \u0027create\u0027, args: [{ res_model_id: 783, res_id: $(\u002705 — Monta Missões por Empresa\u0027).item.json.oportunidadeId, activity_type_id: 25, user_id: 7, summary: $(\u002705 — Monta Missões por Empresa\u0027).item.json.situacao, date_deadline: $now.format(\u0027yyyy-MM-dd\u0027) }], kwargs: {} } }) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000010",
+                      "name":  "08c — Odoo: Cria Atividade da Missão",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       3360,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000021",
+                      "name":  "⚠️ Error Trigger",
+                      "type":  "n8n-nodes-base.errorTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       240,
+                                       620
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://api.ialink.com.br/message/sendText/leidipessoalzap",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "apikey",
+                                                                                         "value":  "0636E0503173-498D-BC7F-A52258D17C6E"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify({\n  number: \u00275519974038404\u0027,\n  text: \u0027🔴 ERRO TÉCNICO NO FLUXO\\n\u0027 + \u0027Fluxo: \u0027 + $workflow.name + \u0027\\n\\n\u0027 + \u0027Node: \u0027 + ($json.execution?.lastNodeExecuted || \u0027não identificado\u0027) + \u0027\\n\u0027 + \u0027Erro: \u0027 + ($json.execution?.error?.message || \u0027Erro não identificado\u0027) + \u0027\\n\u0027 + \u0027Execução: \u0027 + ($json.execution?.id || \u0027\u0027) + \u0027\\n\u0027 + \u0027Hora: \u0027 + new Date().toLocaleString(\u0027pt-BR\u0027, {timeZone:\u0027America/Sao_Paulo\u0027}) + \u0027\\n\\n\u0027 + \u0027⚙️ Verificar: https://auto.ialink.com.br\u0027,\n  linkPreview: false\n}) }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000022",
+                      "name":  "⚠️ Notifica Erro WhatsApp (Zap Leidi)",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       480,
+                                       560
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "sendTo":  "leidi.pessoaco@gmail.com",
+                                         "subject":  "={{ \u0027🔴 ERRO TÉCNICO NO FLUXO: \u0027 + $workflow.name }}",
+                                         "message":  "={{ \u0027Fluxo: \u0027 + $workflow.name + \u0027\u003cbr\u003e\u003cbr\u003eNode: \u0027 + ($json.execution?.lastNodeExecuted || \u0027não identificado\u0027) + \u0027\u003cbr\u003eErro: \u0027 + ($json.execution?.error?.message || \u0027Erro não identificado\u0027) + \u0027\u003cbr\u003eExecução: \u0027 + ($json.execution?.id || \u0027\u0027) + \u0027\u003cbr\u003eHora: \u0027 + new Date().toLocaleString(\u0027pt-BR\u0027, {timeZone:\u0027America/Sao_Paulo\u0027}) + \u0027\u003cbr\u003e\u003cbr\u003eVerificar: https://auto.ialink.com.br\u0027 }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "a1e6c1a2-1a11-4b1a-9a11-000000000023",
+                      "name":  "⚠️ Notifica Erro Email",
+                      "type":  "n8n-nodes-base.gmail",
+                      "typeVersion":  2.1,
+                      "position":  [
+                                       480,
+                                       680
+                                   ],
+                      "webhookId":  "",
+                      "credentials":  {
+                                          "gmailOAuth2":  {
+                                                              "id":  "",
+                                                              "name":  "CONECTAR: Gmail Leidi"
+                                                          }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "resource":  "custom",
+                                         "customResource":  "res.company",
+                                         "operation":  "getAll",
+                                         "returnAll":  true,
+                                         "options":  {
+                                                         "fieldsList":  [
+                                                                            "id",
+                                                                            "name",
+                                                                            "x_studio_prefixo_marcador"
+                                                                        ]
+                                                     }
+                                     },
+                      "id":  "empresas-prefixo-04c",
+                      "name":  "04C — Odoo: Busca Empresas (Prefixo dos Marcadores)",
+                      "type":  "n8n-nodes-base.odoo",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1440,
+                                       160
+                                   ],
+                      "retryOnFail":  true,
+                      "maxTries":  3,
+                      "waitBetweenTries":  2000,
+                      "executeOnce":  true,
+                      "credentials":  {
+                                          "odooApi":  {
+                                                          "id":  "BuUkoUMuHyBJWafQ",
+                                                          "name":  "Odoo"
+                                                      }
+                                      }
+                  },
+                  {
+                      "parameters":  {
+                                         "rule":  {
+                                                      "interval":  [
+                                                                       {
+                                                                           "field":  "cronExpression",
+                                                                           "expression":  "0 7 * * 1-5"
+                                                                       }
+                                                                   ]
+                                                  }
+                                     },
+                      "id":  "589f5e45-0a79-4f21-a688-6806bdd36c1c",
+                      "name":  "FM — 7h seg a sex",
+                      "type":  "n8n-nodes-base.scheduleTrigger",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       0,
+                                       1030
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Só segue se HOJE (Brasília) for o 1º dia útil do mês (feriados nacionais, Carnaval e Corpus Christi).\nconst hoje = new Intl.DateTimeFormat(\u0027en-CA\u0027,{timeZone:\u0027America/Sao_Paulo\u0027}).format(new Date());\nconst [a,m,d] = hoje.split(\u0027-\u0027).map(Number);\nconst iso = x =\u003e x.toISOString().slice(0,10);\nconst g=a%19,b=Math.floor(a/100),c=a%100,h=(19*g+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30;\nconst l=(32+2*(b%4)+2*Math.floor(c/4)-h-(c%4))%7, n=Math.floor((g+11*h+22*l)/451);\nconst pascoa = Date.UTC(a, Math.floor((h+l-7*n+114)/31)-1, ((h+l-7*n+114)%31)+1);\nconst feriados = [\u002701-01\u0027,\u002704-21\u0027,\u002705-01\u0027,\u002709-07\u0027,\u002710-12\u0027,\u002711-02\u0027,\u002711-15\u0027,\u002711-20\u0027,\u002712-25\u0027].map(x =\u003e a+\u0027-\u0027+x)\n  .concat([-48,-47,-2,60].map(k =\u003e iso(new Date(pascoa + k*864e5))));\nconst util = dia =\u003e { const s = new Date(Date.UTC(a,m-1,dia)); return s.getUTCDay()%6 !== 0 \u0026\u0026 !feriados.includes(iso(s)); };\nlet primeiro = 1; while (!util(primeiro)) primeiro++;\nreturn d === primeiro ? [{ json: { hoje } }] : [];"
+                                     },
+                      "id":  "962c7b77-4b05-4e6f-b0ff-b006829dc650",
+                      "name":  "FM — É o 1º dia útil?",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       220,
+                                       1030
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+
+                                     },
+                      "id":  "2eea06dd-8806-4c8f-b98a-8e73ae5c24ea",
+                      "name":  "FM — TESTE (só meu número)",
+                      "type":  "n8n-nodes-base.manualTrigger",
+                      "typeVersion":  1,
+                      "position":  [
+                                       220,
+                                       1230
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/session/authenticate",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "{\"jsonrpc\":\"2.0\",\"method\":\"call\",\"params\":{\"db\":\"bnz-metais\",\"login\":\"daniel.medeiros647@gmail.com\",\"password\":\"Bnzmetais123@\"}}",
+                                         "options":  {
+                                                         "response":  {
+                                                                          "response":  {
+                                                                                           "fullResponse":  true,
+                                                                                           "responseFormat":  "json"
+                                                                                       }
+                                                                      },
+                                                         "timeout":  20000
+                                                     }
+                                     },
+                      "id":  "c27517f4-577d-45e4-8418-f0fa0c09be45",
+                      "name":  "1. Login Odoo",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       480,
+                                       1130
+                                   ],
+                      "onError":  "continueRegularOutput"
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/dataset/call_kw",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "={{ (function(){ const h = $(\u00271. Login Odoo\u0027).first().json.headers || {}; const raw = h[\u0027set-cookie\u0027] || h[\u0027Set-Cookie\u0027]; const s = Array.isArray(raw)?raw.join(\u0027;\u0027):String(raw||\u0027\u0027); const m = s.match(/session_id=([^;]+)/); return m ? \u0027session_id=\u0027+m[1] : \u0027\u0027; })() }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "{\"jsonrpc\":\"2.0\",\"method\":\"call\",\"params\":{\"model\":\"res.company\",\"method\":\"search_read\",\"args\":[[],[\"id\",\"name\"]],\"kwargs\":{\"limit\":100}}}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "941f3ba1-b04b-472c-a780-9e6f12338464",
+                      "name":  "V1. Empresas",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       700,
+                                       1130
+                                   ],
+                      "onError":  "continueRegularOutput",
+                      "alwaysOutputData":  true
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/dataset/call_kw",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "={{ (function(){ const h = $(\u00271. Login Odoo\u0027).first().json.headers || {}; const raw = h[\u0027set-cookie\u0027] || h[\u0027Set-Cookie\u0027]; const s = Array.isArray(raw)?raw.join(\u0027;\u0027):String(raw||\u0027\u0027); const m = s.match(/session_id=([^;]+)/); return m ? \u0027session_id=\u0027+m[1] : \u0027\u0027; })() }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ (function(){ const emp=((($(\u0027V1. Empresas\u0027).first()||{}).json||{}).result||[]).map(e=\u003ee.id); const cids=emp.length?emp:[1,2,3]; const ini=(new Date().getFullYear()-1)+\u0027-01-01 03:00:00\u0027; return JSON.stringify({jsonrpc:\u00272.0\u0027,method:\u0027call\u0027,params:{model:\u0027sale.order\u0027,method:\u0027search_read\u0027,args:[[[\u0027state\u0027,\u0027=\u0027,\u0027sale\u0027],[\u0027date_order\u0027,\u0027\u003e=\u0027,ini]],[\u0027id\u0027,\u0027name\u0027,\u0027date_order\u0027,\u0027company_id\u0027,\u0027partner_id\u0027,\u0027x_studio_tipo_do_pedido\u0027]],kwargs:{context:{allowed_company_ids:cids} } } }); })() }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "8ab7249e-a91a-40a6-a578-a01184917917",
+                      "name":  "V2. Pedidos emitidos",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       920,
+                                       1130
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/dataset/call_kw",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "={{ (function(){ const h = $(\u00271. Login Odoo\u0027).first().json.headers || {}; const raw = h[\u0027set-cookie\u0027] || h[\u0027Set-Cookie\u0027]; const s = Array.isArray(raw)?raw.join(\u0027;\u0027):String(raw||\u0027\u0027); const m = s.match(/session_id=([^;]+)/); return m ? \u0027session_id=\u0027+m[1] : \u0027\u0027; })() }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ (function(){ const emp=((($(\u0027V1. Empresas\u0027).first()||{}).json||{}).result||[]).map(e=\u003ee.id); const cids=emp.length?emp:[1,2,3]; const ids=($(\u0027V2. Pedidos emitidos\u0027).first().json.result||[]).map(r=\u003er.id); return JSON.stringify({jsonrpc:\u00272.0\u0027,method:\u0027call\u0027,params:{model:\u0027sale.order.line\u0027,method:\u0027search_read\u0027,args:[[[\u0027order_id\u0027,\u0027in\u0027,ids],[\u0027display_type\u0027,\u0027=\u0027,false]],[\u0027order_id\u0027,\u0027product_id\u0027,\u0027product_uom_qty\u0027,\u0027price_total\u0027]],kwargs:{context:{allowed_company_ids:cids} } } }); })() }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "cd013a80-284c-4263-81d0-9ca0421d9d01",
+                      "name":  "V3. Linhas",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       1140,
+                                       1130
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://bnz-metais.odoo.com/web/dataset/call_kw",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "Cookie",
+                                                                                         "value":  "={{ (function(){ const h = $(\u00271. Login Odoo\u0027).first().json.headers || {}; const raw = h[\u0027set-cookie\u0027] || h[\u0027Set-Cookie\u0027]; const s = Array.isArray(raw)?raw.join(\u0027;\u0027):String(raw||\u0027\u0027); const m = s.match(/session_id=([^;]+)/); return m ? \u0027session_id=\u0027+m[1] : \u0027\u0027; })() }}"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ (function(){ const emp=((($(\u0027V1. Empresas\u0027).first()||{}).json||{}).result||[]).map(e=\u003ee.id); const cids=emp.length?emp:[1,2,3]; const ids=Array.from(new Set(($(\u0027V3. Linhas\u0027).first().json.result||[]).map(l=\u003el.product_id\u0026\u0026l.product_id[0]).filter(Boolean))); return JSON.stringify({jsonrpc:\u00272.0\u0027,method:\u0027call\u0027,params:{model:\u0027product.product\u0027,method:\u0027search_read\u0027,args:[[[\u0027id\u0027,\u0027in\u0027,ids]],[\u0027id\u0027,\u0027name\u0027,\u0027default_code\u0027,\u0027categ_id\u0027,\u0027type\u0027]],kwargs:{context:{allowed_company_ids:cids,active_test:false} } } }); })() }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "17e0c122-34d1-44ce-9209-34c2cba0e070",
+                      "name":  "V4. Produtos",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       1360,
+                                       1130
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "// Mesmas regras da tela Faturamento - Vendas por Mês: pedido confirmado, sem frete, Complementar entra, Troca não.\nconst REAL = $(\u0027FM — É o 1º dia útil?\u0027).isExecuted;           // botão de teste = false\nconst NUMERO_TESTE = \u00275519974038404\u0027;\nconst GRUPOS = { \u0027BNZ METAIS\u0027: \u0027120363429759851747@g.us\u0027, \u0027CIAPLAC\u0027: \u0027120363429136031792@g.us\u0027 };   // BB não vai\nconst UNIDADE = { \u0027BNZ METAIS\u0027: [\u0027pecas\u0027,\u0027📦\u0027,\u0027peças\u0027], \u0027CIAPLAC\u0027: [\u0027metros\u0027,\u0027📏\u0027,\u0027metros\u0027] };\nfunction lista(no){ const j = ($(no).first() || {}).json || {}; if (j.error || !Array.isArray(j.result)) throw new Error(\u0027Falha ao ler: \u0027 + no); return j.result; }\nconst id = v =\u003e Array.isArray(v) ? v[0] : null, nome = v =\u003e Array.isArray(v) ? v[1] : \u0027\u0027;\nconst fmt = new Intl.DateTimeFormat(\u0027en-CA\u0027,{timeZone:\u0027America/Sao_Paulo\u0027});\nconst mesDe = s =\u003e fmt.format(new Date(String(s).replace(\u0027 \u0027,\u0027T\u0027)+\u0027Z\u0027)).slice(0,7);\nconst hoje = fmt.format(new Date());\nconst volta = k =\u003e new Date(Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7)-1-k, 1)).toISOString().slice(0,7);\nconst MES = volta(1), ANTES = volta(2);\nconst NOMES = [\u0027janeiro\u0027,\u0027fevereiro\u0027,\u0027março\u0027,\u0027abril\u0027,\u0027maio\u0027,\u0027junho\u0027,\u0027julho\u0027,\u0027agosto\u0027,\u0027setembro\u0027,\u0027outubro\u0027,\u0027novembro\u0027,\u0027dezembro\u0027];\nconst nomeMes = x =\u003e NOMES[+x.slice(5)-1];\nconst prod = {}; lista(\u0027V4. Produtos\u0027).forEach(p =\u003e prod[p.id] = p);\nconst linhas = {}; lista(\u0027V3. Linhas\u0027).forEach(l =\u003e (linhas[id(l.order_id)] = linhas[id(l.order_id)] || []).push(l));\nconst tot = {};\nfor (const o of lista(\u0027V2. Pedidos emitidos\u0027)) {\n  const emp = nome(o.company_id), mes = mesDe(o.date_order);\n  if (!GRUPOS[emp] || (mes !== MES \u0026\u0026 mes !== ANTES) || o.x_studio_tipo_do_pedido === \u0027Troca\u0027) continue;\n  const t = tot[emp+mes] = tot[emp+mes] || { valor:0, qtd:0 };\n  for (const l of linhas[o.id] || []) {\n    const p = prod[id(l.product_id)] || {};\n    let cat = nome(p.categ_id).split(\u0027/\u0027).pop().trim();\n    if (p.type === \u0027service\u0027 \u0026\u0026 cat !== \u0027FRETE\u0027) cat = \u0027SERVICO\u0027;\n    if (cat === \u0027FRETE\u0027) continue;\n    t.valor += l.price_total || 0;\n    const fora = [\u0027ACABAMENTO BRANCO\u0027,\u0027ACABAMENTO COLORIDO\u0027,\u0027ACESSORIO BRANCO\u0027,\u0027ACESSORIO COLORIDO\u0027,\u0027ACESSORIO DRYWALL\u0027,\u0027DRY ARAME\u0027,\u0027CONDUTORES\u0027,\u0027SERVICO\u0027];\n    const conta = emp === \u0027BNZ METAIS\u0027 ? !fora.includes(cat) : cat !== \u0027SERVICO\u0027 \u0026\u0026 cat.toUpperCase().includes(\u0027FORRO\u0027);\n    if (conta) t.qtd += l.product_uom_qty || 0;\n  }\n}\nconst saida = [];\nfor (const emp of Object.keys(GRUPOS)) {\n  const t = tot[emp+MES] || { valor:0, qtd:0 }, a = (tot[emp+ANTES] || { valor:0 }).valor;\n  const pct = a \u003e 0 ? Math.round((t.valor / a - 1) * 100) : null;\n  const comp = pct === null ? \u0027\u0027 : pct \u003e 0 ? `📈 Seu faturamento *aumentou ${pct}%* em relação a ${nomeMes(ANTES)}.\\n\\n`\n    : pct \u003c 0 ? `📉 Seu faturamento *caiu ${-pct}%* em relação a ${nomeMes(ANTES)}.\\n\\n` : `➡️ Seu faturamento ficou *igual* ao de ${nomeMes(ANTES)}.\\n\\n`;\n  const texto = (REAL ? \u0027\u0027 : \u0027⚠️ TESTE\\n\u0027) +\n    `FECHAMENTO DO MÊS / ${nomeMes(MES).toUpperCase()} DE ${MES.slice(0,4)}\\n*${emp}*\\n\\n` +\n    `Daniel, você vendeu:\\n💰 *${t.valor.toLocaleString(\u0027pt-BR\u0027,{style:\u0027currency\u0027,currency:\u0027BRL\u0027})}*\\n` +\n    `${UNIDADE[emp][1]} *${Math.round(t.qtd).toLocaleString(\u0027pt-BR\u0027)} ${UNIDADE[emp][2]}*\\n\\n` + comp +\n    `Para saber mais, abra o relatório:\\nhttps://pessoaco.github.io/Kpis/vendas-por-mes/?mes=${MES}\u0026emp=${encodeURIComponent(emp)}`;\n  saida.push({ json: { empresa: emp, grupoId: REAL ? GRUPOS[emp] : NUMERO_TESTE, texto } });\n}\nreturn saida;"
+                                     },
+                      "id":  "f38f61d5-b5ab-45b8-82aa-62263ec3c7a3",
+                      "name":  "FM — Monta o fechamento",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1580,
+                                       1130
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "https://api.ialink.com.br/message/sendText/bobinas",
+                                         "sendHeaders":  true,
+                                         "headerParameters":  {
+                                                                  "parameters":  [
+                                                                                     {
+                                                                                         "name":  "Content-Type",
+                                                                                         "value":  "application/json"
+                                                                                     },
+                                                                                     {
+                                                                                         "name":  "apikey",
+                                                                                         "value":  "724756CDA9E3-4AA0-92C5-2E59BF67E121"
+                                                                                     }
+                                                                                 ]
+                                                              },
+                                         "sendBody":  true,
+                                         "specifyBody":  "json",
+                                         "jsonBody":  "={{ JSON.stringify({ number: $json.grupoId, text: $json.texto, linkPreview: false }) }}",
+                                         "options":  {
+                                                         "batching":  {
+                                                                          "batch":  {
+                                                                                        "batchSize":  1,
+                                                                                        "batchInterval":  1500
+                                                                                    }
+                                                                      }
+                                                     }
+                                     },
+                      "id":  "ea990cb6-8ea4-4989-bbc8-5382e88192c7",
+                      "name":  "FM — Envia pelo número de bobina",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4.4,
+                      "position":  [
+                                       1800,
+                                       1130
+                                   ]
+                  }
+              ],
+    "connections":  {
+                        "01 — Trigger Diário 07h (dias úteis)":  {
+                                                                     "main":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "01b — Verifica Status WhatsApp3",
+                                                                                          "type":  "main",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                                 },
+                        "01b — Verifica Status WhatsApp3":  {
+                                                                "main":  [
+                                                                             [
+                                                                                 {
+                                                                                     "node":  "01c — Se WhatsApp3 Conectado",
+                                                                                     "type":  "main",
+                                                                                     "index":  0
+                                                                                 }
+                                                                             ]
+                                                                         ]
+                                                            },
+                        "01c — Se WhatsApp3 Conectado":  {
+                                                             "main":  [
+                                                                          [
+                                                                              {
+                                                                                  "node":  "02 — Odoo: Busca Inteligência Comercial",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ],
+                                                                          [
+                                                                              {
+                                                                                  "node":  "01d — Envia Alerta pra Leidi (Zap Leidi)",
+                                                                                  "type":  "main",
+                                                                                  "index":  0
+                                                                              }
+                                                                          ]
+                                                                      ]
+                                                         },
+                        "02 — Odoo: Busca Inteligência Comercial":  {
+                                                                        "main":  [
+                                                                                     [
+                                                                                         {
+                                                                                             "node":  "03 — Odoo: Busca Contatos (Telefone e Marcadores)",
+                                                                                             "type":  "main",
+                                                                                             "index":  0
+                                                                                         }
+                                                                                     ]
+                                                                                 ]
+                                                                    },
+                        "03 — Odoo: Busca Contatos (Telefone e Marcadores)":  {
+                                                                                  "main":  [
+                                                                                               [
+                                                                                                   {
+                                                                                                       "node":  "04 — Odoo: Busca Nomes dos Marcadores",
+                                                                                                       "type":  "main",
+                                                                                                       "index":  0
+                                                                                                   }
+                                                                                               ]
+                                                                                           ]
+                                                                              },
+                        "04 — Odoo: Busca Nomes dos Marcadores":  {
+                                                                      "main":  [
+                                                                                   [
+                                                                                       {
+                                                                                           "node":  "04C — Odoo: Busca Empresas (Prefixo dos Marcadores)",
+                                                                                           "type":  "main",
+                                                                                           "index":  0
+                                                                                       }
+                                                                                   ]
+                                                                               ]
+                                                                  },
+                        "05 — Monta Missões por Empresa":  {
+                                                               "main":  [
+                                                                            [
+                                                                                {
+                                                                                    "node":  "06 — Envia WhatsApp pro Grupo",
+                                                                                    "type":  "main",
+                                                                                    "index":  0
+                                                                                }
+                                                                            ]
+                                                                        ]
+                                                           },
+                        "06 — Envia WhatsApp pro Grupo":  {
+                                                              "main":  [
+                                                                           [
+                                                                               {
+                                                                                   "node":  "07 — Redis: Guarda ID da Mensagem",
+                                                                                   "type":  "main",
+                                                                                   "index":  0
+                                                                               }
+                                                                           ]
+                                                                       ]
+                                                          },
+                        "07 — Redis: Guarda ID da Mensagem":  {
+                                                                  "main":  [
+                                                                               [
+                                                                                   {
+                                                                                       "node":  "08a — Odoo: Autentica",
+                                                                                       "type":  "main",
+                                                                                       "index":  0
+                                                                                   }
+                                                                               ]
+                                                                           ]
+                                                              },
+                        "08a — Odoo: Autentica":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "08b — Extrai Sessão",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "08b — Extrai Sessão":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "08c1 — Odoo: Busca Atividade Aberta",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "08c1 — Odoo: Busca Atividade Aberta":  {
+                                                                    "main":  [
+                                                                                 [
+                                                                                     {
+                                                                                         "node":  "08c2 — Se NÃO Tem Atividade Aberta",
+                                                                                         "type":  "main",
+                                                                                         "index":  0
+                                                                                     }
+                                                                                 ]
+                                                                             ]
+                                                                },
+                        "08c2 — Se NÃO Tem Atividade Aberta":  {
+                                                                   "main":  [
+                                                                                [
+                                                                                    {
+                                                                                        "node":  "08c — Odoo: Cria Atividade da Missão",
+                                                                                        "type":  "main",
+                                                                                        "index":  0
+                                                                                    }
+                                                                                ],
+                                                                                [
+
+                                                                                ]
+                                                                            ]
+                                                               },
+                        "⚠️ Error Trigger":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "⚠️ Notifica Erro WhatsApp (Zap Leidi)",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "⚠️ Notifica Erro Email",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "04C — Odoo: Busca Empresas (Prefixo dos Marcadores)":  {
+                                                                                    "main":  [
+                                                                                                 [
+                                                                                                     {
+                                                                                                         "node":  "05 — Monta Missões por Empresa",
+                                                                                                         "type":  "main",
+                                                                                                         "index":  0
+                                                                                                     }
+                                                                                                 ]
+                                                                                             ]
+                                                                                },
+                        "FM — 7h seg a sex":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "FM — É o 1º dia útil?",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "FM — É o 1º dia útil?":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "1. Login Odoo",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "FM — TESTE (só meu número)":  {
+                                                           "main":  [
+                                                                        [
+                                                                            {
+                                                                                "node":  "1. Login Odoo",
+                                                                                "type":  "main",
+                                                                                "index":  0
+                                                                            }
+                                                                        ]
+                                                                    ]
+                                                       },
+                        "1. Login Odoo":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "V1. Empresas",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "V1. Empresas":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "V2. Pedidos emitidos",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "V2. Pedidos emitidos":  {
+                                                     "main":  [
+                                                                  [
+                                                                      {
+                                                                          "node":  "V3. Linhas",
+                                                                          "type":  "main",
+                                                                          "index":  0
+                                                                      }
+                                                                  ]
+                                                              ]
+                                                 },
+                        "V3. Linhas":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "V4. Produtos",
+                                                                "type":  "main",
+                                                                "index":  0
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "V4. Produtos":  {
+                                             "main":  [
+                                                          [
+                                                              {
+                                                                  "node":  "FM — Monta o fechamento",
+                                                                  "type":  "main",
+                                                                  "index":  0
+                                                              }
+                                                          ]
+                                                      ]
+                                         },
+                        "FM — Monta o fechamento":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "FM — Envia pelo número de bobina",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "meta":  {
+                 "instanceId":  "manual-import-maquina-de-vendas"
+             },
+    "pinData":  {
+
+                }
+}
