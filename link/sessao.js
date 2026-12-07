@@ -1,4 +1,4 @@
-/* IALINK · sessão dos painéis (v1, 07/12/2026) — por @pessoaco
+/* IALINK · sessão dos painéis (v2, 07/12/2026) — por @pessoaco
    Um arquivo só para todos os painéis:
    1) caixinha "Manter conectado neste aparelho" (desmarcada) na tela de senha;
    2) barra no topo com quem entrou e o botão "Sair".
@@ -24,16 +24,77 @@
       const naTela = cx && tela && !tela.hidden && getComputedStyle(tela).display !== 'none';
       const manter = naTela ? cx.checked : manterGravado();
       if(manter){ gravar.call(L, CHAVE, v); apagar.call(S, CHAVE); }
-      else { gravar.call(S, CHAVE, v); apagar.call(L, CHAVE); apagarCopias(); }
+      else { gravar.call(S, CHAVE, v); apagar.call(L, CHAVE); apagarCopias(); apagarDados(); }
       return;
     }
     if(this === L && COPIAS.test(k) && !manterGravado()) return;   // computador de outra pessoa: sem rastro
     return gravar.call(this, k, v);
   };
   P.removeItem = function(k){
-    if(this === L && k === CHAVE){ apagar.call(S, CHAVE); apagar.call(L, CHAVE); apagarCopias(); return; }
+    if(this === L && k === CHAVE){ apagar.call(S, CHAVE); apagar.call(L, CHAVE); apagarCopias(); apagarDados(); return; }
     return apagar.call(this, k);
   };
+
+
+  /* ---------- v2: ÚLTIMO DADO SEM INTERNET ----------
+     Só nos endereços de LEITURA dos painéis (nunca nos de gravar) e só com "Manter conectado" marcado.
+     Deu certo: guarda a resposta. Sem sinal: devolve a última e avisa a data. Ao Sair, apaga. */
+  const LEITURA = /^https:\/\/auto\.ialink\.com\.br\/webhook\/(painel-vendedor|painel-prospects|painel-rota|painel-diretoria-entrega)(\?|$)/;
+  const DADOS = 'pv-dados';
+  const buscar = window.fetch.bind(window);
+  function apagarDados(){ try { if(window.caches) caches.delete(DADOS); } catch(e){} }
+  function chaveDe(url){
+    const u = new URL(url); u.searchParams.delete('t');
+    const c = JSON.parse(L.getItem(CHAVE) || 'null') || {};
+    if(!u.searchParams.has('user')){ u.searchParams.set('user', c.user || ''); u.searchParams.set('pass', c.pass || ''); }
+    let a = 5381, b = 52711; for(const ch of u.toString()){ const n = ch.charCodeAt(0); a = (a * 33 ^ n) >>> 0; b = (b * 31 + n) >>> 0; }
+    return 'https://copia.invalid/' + a.toString(36) + b.toString(36);   // a senha não fica escrita na chave
+  }
+  function aviso(salvo){
+    let el = document.getElementById('pv-offline');
+    if(!salvo){ if(el) el.remove(); return; }
+    if(!el){ el = document.createElement('div'); el.id = 'pv-offline'; el.className = 'no-print so-tela'; el.setAttribute('data-nao-compartilhar', '');
+      el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a4a00;color:#fff;border-radius:10px;padding:10px 14px;font:600 13px/1.35 system-ui,sans-serif;text-align:center';
+      document.body.appendChild(el); }
+    const d = new Date(+salvo).toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit', year:'2-digit'});
+    el.textContent = '📡 Sem conexão — mostrando os últimos dados guardados neste aparelho, de ' + d + '.';
+  }
+  window.fetch = async function(entrada, opcoes){
+    const url = typeof entrada === 'string' ? entrada : (entrada && entrada.url) || '';
+    const metodo = ((opcoes && opcoes.method) || 'GET').toUpperCase();
+    if(metodo !== 'GET' || !LEITURA.test(url) || !window.caches) return buscar(entrada, opcoes);
+    const chave = chaveDe(url);
+    let resposta = null, falha = null;
+    try { resposta = await buscar(entrada, opcoes); } catch(e){ falha = e; }
+    if(resposta && resposta.ok){
+      aviso(0);
+      try {
+        const j = await resposta.clone().json();
+        const c = await caches.open(DADOS);
+        if(j && (j.erro || j.erro_permissao)) await c.delete(chave);           // senha trocada ou acesso tirado
+        else if(j && !j.erro_servidor && manterGravado()) await c.put(chave, new Response(JSON.stringify(j), {headers:{'Content-Type':'application/json','x-salvo':String(Date.now())}}));
+      } catch(e){}
+      return resposta;
+    }
+    if(manterGravado()){
+      const g = await (await caches.open(DADOS)).match(chave);
+      if(g){ aviso(g.headers.get('x-salvo')); return g; }
+    }
+    if(falha) throw falha;
+    return resposta;
+  };
+
+  /* v2: abrir a página sem sinal (service worker do repositório) */
+  function ligarSemSinal(){
+    if(!('serviceWorker' in navigator) || !window.caches) return;
+    const base = location.pathname.split('/')[1];
+    navigator.serviceWorker.register((window.PV_SW || '/' + base + '/sw.js')).then(() => caches.open('pv-paginas')).then(c => {
+      const itens = [location.pathname].concat(Array.from(document.querySelectorAll('script[src],link[rel="stylesheet"]')).map(e => e.src || e.href));
+      itens.forEach(i => buscar(i, {mode: String(i).startsWith('http') && !String(i).startsWith(location.origin) ? 'no-cors' : 'same-origin'}).then(r => c.put(i, r)).catch(() => {}));
+    }).catch(() => {});
+  }
+  if(document.readyState === 'complete') ligarSemSinal(); else window.addEventListener('load', ligarSemSinal);
+  if(!manterGravado()) apagarDados();
 
   function quem(){ try { return (JSON.parse(L.getItem(CHAVE) || 'null') || {}).user || ''; } catch(e){ return ''; } }
 
