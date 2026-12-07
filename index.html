@@ -105,6 +105,7 @@ table.res{width:auto;margin:0 0 4px}
 .mostrando.filtrado{border-color:#b7791f;background:color-mix(in srgb,#f0b429 32%,var(--surface))}
 .seta{font-size:.7rem;opacity:.35}.seta.on{opacity:1;color:var(--cor)}
 @media print{.seta{display:none}}
+.contra{margin-top:4px;font-size:14px}.contra.sobe b{color:#2e7d32}.contra.desce b{color:#b23b3b}
 </style>
 </head>
 <body>
@@ -120,13 +121,13 @@ table.res{width:auto;margin:0 0 4px}
 </div>
 <div class="wrap">
   <header class="masthead">
-    <h1>Faturamento <span>— Vendas por Mês</span> <small class="ver">v6</small></h1>
+    <h1>Faturamento <span>— Vendas por Mês</span> <small class="ver">v9</small></h1>
     <div class="meta"><span class="chip-co" id="chip">Total</span><span id="hoje"></span><button class="btn no-print" id="atualizar" type="button">Atualizar</button><button class="btn no-print" id="imprimir" type="button">Imprimir / PDF</button></div>
   </header>
-  <p class="tagline" id="sub">Pedidos emitidos, entregues ou não · versão v6</p>
+  <p class="tagline" id="sub">Pedidos emitidos, entregues ou não · versão v9</p>
   <div class="barra no-print" id="barra"></div>
   <div id="corpo"><div class="card">Carregando…</div></div>
-  <p class="rodape">Faturamento — Vendas por Mês · versão v6 · criado em 07/12/26 <span id="atual"></span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="rodape">Faturamento — Vendas por Mês · versão v9 · criado em 07/12/26 <span id="atual"></span> · por <a href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 <script>if(location.protocol==='file:')Object.defineProperty(window,'caches',{value:undefined}); // teste pelo computador: sem copia local</script>
 <script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
@@ -147,6 +148,11 @@ const soma = (l,f) => l.reduce((t,x) => t + f(x), 0);
 let D = null, EMP = 'Total', SEL = [hojeSP.slice(0,7)], COMPARAR = false;
 let SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}, QTD_NAO = 0;
 const ORD = {};
+let SOMAR = false;   // o 1o toque num mes mostra so ele; os toques seguintes somam ou tiram
+// link do fechamento por WhatsApp: ?mes=2026-11&emp=CIAPLAC abre ja filtrado
+const daURL = new URLSearchParams(location.search);
+if (/^20\d\d-(0[1-9]|1[0-2])$/.test(daURL.get('mes') || '') && daURL.get('mes') <= hojeSP.slice(0,7)) SEL = [daURL.get('mes')];
+if (Object.keys(CORES).includes(daURL.get('emp'))) EMP = daURL.get('emp');
 
 function intervalo(per, mes){
   const a = +mes.slice(0,4), m = +mes.slice(5,7)-1;
@@ -226,7 +232,21 @@ function resumo(l){
   const total = soma(l, p => p.valor), fim = intervalo('mes', ultimo()).ate;
   const base = new Set(entre(daEmpresa(), anoAntes(fim), fim).map(p => p.cliente)), compraram = new Set(l.map(p => p.cliente));
   return `<div class="card resumo ${EMP==='Total'?'medio':''}"><h2>Vendido em ${nomePeriodo()}${SEL.includes(hojeSP.slice(0,7))?'<span class="tag">parcial</span>':''}</h2>${linhas}` +
-    `<div class="extra">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'} · médio ${brl(l.length ? total/l.length : 0)} · positivação: ${compraram.size} de ${base.size} clientes dos últimos 12 meses</div></div>`;
+    `<div class="extra">${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'} · médio ${brl(l.length ? total/l.length : 0)} · positivação: ${compraram.size} de ${base.size} clientes dos últimos 12 meses</div>${contraAnterior(total)}</div>`;
+}
+
+// % contra o(s) mes(es) imediatamente antes; mes em andamento compara so ate o mesmo dia
+function contraAnterior(total){
+  if (!SEL.every((m,i) => !i || m === mesMais(SEL[i-1], 1))) return '';
+  const antes = SEL.map(m => mesMais(m, -SEL.length)), parcial = SEL.includes(hojeSP.slice(0,7)), dia = hojeSP.slice(8,10);
+  if (antes[0] < (+hojeSP.slice(0,4)-1) + '-01') return '';
+  const corte = antes[antes.length-1] + '-' + dia;
+  const ant = soma(daEmpresa().filter(p => antes.includes(p.data.slice(0,7)) && (!parcial || p.data <= corte)), p => p.valor);
+  const nome = (antes.length === 1 ? nomeMes(antes[0]) : nomeMes(antes[0]) + ' a ' + nomeMes(antes[antes.length-1])) + (parcial ? ' até o dia ' + +dia : '');
+  if (ant <= 0) return `<div class="contra">Sem vendas em ${nome} para comparar.</div>`;
+  const pct = Math.round((total/ant - 1) * 100);
+  const txt = pct > 0 ? `▲ Aumentou ${pct}%` : pct < 0 ? `▼ Caiu ${-pct}%` : 'Igual';
+  return `<div class="contra ${pct>0?'sobe':pct<0?'desce':''}"><b>${txt}</b> em relação a ${nome} (${brl(ant)})</div>`;
 }
 
 function comparacao(){
@@ -323,11 +343,11 @@ document.addEventListener('click', e => {
   if (t.tagName === 'SUMMARY') { COMPARAR = !t.parentNode.open; return; }
   if (t.id === 'imprimir') return window.print();
   if (t.id === 'atualizar') return carregar();
-  if (t.id === 'limpar') { SEL = [hojeSP.slice(0,7)]; Object.keys(ORD).forEach(k => delete ORD[k]); SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}; return desenha(); }
+  if (t.id === 'limpar') { SOMAR = false; SEL = [hojeSP.slice(0,7)]; Object.keys(ORD).forEach(k => delete ORD[k]); SIT = {'Ativo':true,'Em negociação':true,'Sem movimentação':true,'Inativo':false}; return desenha(); }
   if (t.id === 'atalho-nao') return $('nao').scrollIntoView({behavior:'smooth'});
   if (t.dataset.emp) { EMP = t.dataset.emp; Object.keys(ORD).forEach(k => delete ORD[k]); }
-  else if (t.dataset.atalho) { SEL = atalhos()[+t.dataset.atalho][1]; }
-  else if (t.dataset.ano) {   // ano = ano inteiro; com ano inteiro marcado, o outro ano soma
+  else if (t.dataset.atalho) { SOMAR = false; SEL = atalhos()[+t.dataset.atalho][1]; }
+  else if (t.dataset.ano) { SOMAR = false;   // ano = ano inteiro; com ano inteiro marcado, o outro ano soma
     const a = +t.dataset.ano;
     let anos = !anoInteiro() ? [a] : anosSel().includes(a) ? anosSel().filter(x => x !== a) : anosSel().concat(a);
     if (!anos.length) anos = [a];
@@ -335,9 +355,9 @@ document.addEventListener('click', e => {
   }
   else if (t.dataset.mes) {   // mes = so ele; os proximos somam ou tiram, dentro dos anos marcados
     const mm = t.dataset.mes, anos = anosSel(), doMes = anos.flatMap(a => mesesDoAno(a)).filter(m => m.slice(5) === mm);
-    let novo = anoInteiro() ? doMes : SEL.some(m => m.slice(5) === mm) ? SEL.filter(m => m.slice(5) !== mm) : SEL.concat(doMes).sort();
+    let novo = (!SOMAR || anoInteiro()) ? doMes : SEL.some(m => m.slice(5) === mm) ? SEL.filter(m => m.slice(5) !== mm) : SEL.concat(doMes).sort();
     if (!novo.length) novo = anos.flatMap(a => mesesDoAno(a));
-    SEL = novo;
+    SEL = novo; SOMAR = true;
   }
   else { const id = t.dataset.t, c = +t.dataset.c, o = ORD[id]; ORD[id] = {c, d: o && o.c === c ? -o.d : +(t.dataset.dir || -1)}; }
   desenha();
