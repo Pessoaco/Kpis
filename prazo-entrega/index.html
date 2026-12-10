@@ -204,6 +204,19 @@
     body.imprime-pendentes #entrega-body > *:not(#bloco-lista){display:none!important}
     body.imprime-pendentes .seg#seg-periodo,body.imprime-pendentes #seg-meses,body.imprime-pendentes .masthead,body.imprime-pendentes .nota-regra{display:none!important}
     body.imprime-pendentes section.card{border:0}
+    /* v17: folha da fábrica em pé, margem 6mm, letra maior; Estado e Região saem (a Cidade já diz onde é) para dar espaço */
+    html:has(body.imprime-pendentes){font-size:12px}
+    body.imprime-pendentes .tabela-wrap{overflow:visible}
+    body.imprime-pendentes table.tabela-entrega th:nth-child(4),body.imprime-pendentes table.tabela-entrega td:nth-child(4),
+    body.imprime-pendentes table.tabela-entrega th:nth-child(5),body.imprime-pendentes table.tabela-entrega td:nth-child(5){display:none!important}
+    body.imprime-pendentes table.tabela-entrega th:nth-child(1){width:11%!important} body.imprime-pendentes table.tabela-entrega th:nth-child(2){width:8%!important}
+    body.imprime-pendentes table.tabela-entrega th:nth-child(3){width:9%!important} body.imprime-pendentes table.tabela-entrega th:nth-child(6){width:10%!important}
+    body.imprime-pendentes table.tabela-entrega th:nth-child(7){width:8%!important} body.imprime-pendentes table.tabela-entrega th:nth-child(8){width:9%!important}
+    body.imprime-pendentes table.tabela-entrega th:nth-child(9){width:9%!important} body.imprime-pendentes table.tabela-entrega th:nth-child(10){width:7%!important}
+    body.imprime-pendentes table.tabela-entrega th:nth-child(11){width:17%!important} body.imprime-pendentes table.tabela-entrega th:nth-child(12){width:12%!important}
+    /* v16: na folha da fábrica NADA é cortado com "..." - o texto que não cabe quebra em outra linha (folha deitada) */
+    body.imprime-pendentes table.tabela-entrega th,body.imprime-pendentes table.tabela-entrega td{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+    body.imprime-pendentes table.tabela-entrega td:nth-child(6),body.imprime-pendentes table.tabela-entrega td:nth-child(8),body.imprime-pendentes table.tabela-entrega td:nth-child(9){overflow-wrap:normal}
     body.imprime-pendentes .updated.so-tela{display:none!important}
   }
   /* v6: coluna Obs. de entrega + nota da regra */
@@ -283,7 +296,7 @@
   <p class="updated so-tela" data-nao-compartilhar><button type="button" class="btn-sair-prazo">sair</button></p>
   <p class="updated">Indicadores - Prazo de Entrega · última atualização: <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v15 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v17 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
 <script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
@@ -825,7 +838,7 @@ function syncPrintPageStyle(){
   const cabecalho = (soPend ? ('Pedidos pendentes de entrega · ' + empLabel) : ('Indicadores - Prazo de Entrega · ' + empLabel + ' — ' + perLabel)).replace(/"/g,'\\"');
   const rodape = ((dataTxt && dataTxt!=='—' ? 'atualizado ' + dataTxt + ' · ' : '') + 'por @pessoaco').replace(/"/g,'\\"');
   const el = $('#print-page-style');
-  if(el) el.textContent = '@media print{ @page{ '
+  if(el) el.textContent = '@media print{ @page{ ' + (soPend ? 'size:A4 portrait; margin:6mm; ' : '')
     + '@top-left{ content:"'+cabecalho+'"; font-family:Archivo,Arial,sans-serif; font-weight:700; font-size:10.5px; color:#333; }'
     + '@bottom-left{ content:"'+rodape+'"; font-family:Arial,sans-serif; font-size:7px; color:#999; }'
     + ' } }';
