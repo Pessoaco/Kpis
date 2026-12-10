@@ -192,12 +192,14 @@
     .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th{white-space:normal;vertical-align:bottom}
     .tabela-wrap:not(.regiao-resumo) table.tabela-entrega td.col-just{white-space:normal}
     .tabela-wrap:not(.regiao-resumo) table.tabela-entrega td:first-child{max-width:none}
-    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(1){width:12%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(2){width:11%}
-    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(3){width:9%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(4){width:5%}
-    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(5){width:10%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(6){width:8%}
-    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(7){width:6%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(8){width:8%}
-    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(9){width:8%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(10){width:7%}
-    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(11){width:16%}
+    /* v13: 12 colunas (nova "Falta entregar" na 11ª) */
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(1){width:11%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(2){width:9%}
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(3){width:8%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(4){width:4%}
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(5){width:8%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(6){width:8%}
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(7){width:6%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(8){width:7%}
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(9){width:7%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(10){width:7%}
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(11){width:15%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(12){width:10%}
+    .tabela-wrap:not(.regiao-resumo) table.tabela-entrega td.col-falta{white-space:normal}
     /* v12: "Só pendentes" - imprime apenas a lista (sem cards, gráfico, regiões, botões de período) */
     body.imprime-pendentes #entrega-body > *:not(#bloco-lista){display:none!important}
     body.imprime-pendentes .seg#seg-periodo,body.imprime-pendentes #seg-meses,body.imprime-pendentes .masthead,body.imprime-pendentes .nota-regra{display:none!important}
@@ -206,6 +208,9 @@
   }
   /* v6: coluna Obs. de entrega + nota da regra */
   table.tabela-entrega td.col-just{white-space:normal;min-width:140px;font-size:.92em;color:var(--ink)}
+  /* v13: coluna Falta entregar */
+  table.tabela-entrega td.col-falta{white-space:normal;min-width:170px}
+  .falta-item{font-size:.85em;color:var(--ink-soft)}
   .nota-regra{margin:6px 0 0;font-size:.72rem;color:var(--ink-soft)}
   /* v10: login (o mesmo dos outros paineis) */
   body.deslogado .wrap{display:none}
@@ -278,7 +283,7 @@
   <p class="updated so-tela" data-nao-compartilhar><button type="button" class="btn-sair-prazo">sair</button></p>
   <p class="updated">Indicadores - Prazo de Entrega · última atualização: <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v12 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v13 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
 <script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
@@ -650,7 +655,7 @@ function renderEvolucao(realizadas){
 const COLS_ENTREGA = [
   ['cliente','Cliente','str'], ['fantasia','Nome Fantasia','str'], ['cidade','Cidade','str'], ['estado','Estado','str'],
   ['regiao','Região','str'], ['efetivo','Dt Entrega','str'], ['atraso_dias','Atraso (d. úteis)','num'],
-  ['previsto','Previsto','str'], ['data_pedido','Data Pedido','str'], ['pedido','Pedido','str'], ['justificativa','Obs. de entrega','str']
+  ['previsto','Previsto','str'], ['data_pedido','Data Pedido','str'], ['pedido','Pedido','str'], ['falta_qtd','Falta entregar','str'], ['justificativa','Obs. de entrega','str']
 ];
 function ordenarEntrega(lista){
   const colDef = COLS_ENTREGA.find(c => c[0]===sortEntrega.col);
@@ -667,6 +672,18 @@ function theadEntregaSort(){
     const numCls = c[2]==='num' ? ' num' : '';
     return `<th class="sortable${active?' active':''}${numCls}" data-col="${c[0]}">${c[1]} <span class="arrow${active?' active':''}">${arrow}</span></th>`;
   }).join('') + '</tr>';
+}
+
+// v13: coluna "Falta entregar": entrega parcial = saldo em R$ + quantidade que falta (por produto);
+// pedido ainda sem nenhuma entrega = pedido todo. Pedido já entregue por completo = traço.
+const fmtBRL = v => 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function celulaFalta(p){
+  if(!(p.parcial || !p.efetivo)) return '<span class="pendente">—</span>';
+  const rotulo = p.parcial ? 'falta' : 'pedido todo';
+  const val = p.valor != null ? `<b>${fmtBRL(p.valor)}</b>` : '';
+  const qtd = p.falta_qtd ? ` · ${esc6(p.falta_qtd)}` : '';
+  const itens = (p.falta_itens || []).map(i => `<div class="falta-item">${esc6(i.produto)}: ${esc6(i.qtd)}${i.un ? ' ' + esc6(i.un) : ''}</div>`).join('');
+  return `<span class="pendente">${rotulo}</span> ${val}${qtd}${itens}`;
 }
 
 function renderTabela(pedidosOriginais){
@@ -701,6 +718,7 @@ function renderTabela(pedidosOriginais){
       <td>${fmtDateBR(p.previsto)}</td>
       <td>${fmtDateBR(p.data_pedido)}</td>
       <td>${p.pedido||'—'}</td>
+      <td class="col-falta">${celulaFalta(p)}</td>
       <td class="col-just">${esc6(p.justificativa)}</td>
     </tr>`;
   }).join('');
