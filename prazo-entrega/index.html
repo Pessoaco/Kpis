@@ -198,6 +198,11 @@
     .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(7){width:6%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(8){width:8%}
     .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(9){width:8%} .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(10){width:7%}
     .tabela-wrap:not(.regiao-resumo) table.tabela-entrega th:nth-child(11){width:16%}
+    /* v12: "Só pendentes" - imprime apenas a lista (sem cards, gráfico, regiões, botões de período) */
+    body.imprime-pendentes #entrega-body > *:not(#bloco-lista){display:none!important}
+    body.imprime-pendentes .seg#seg-periodo,body.imprime-pendentes #seg-meses,body.imprime-pendentes .masthead,body.imprime-pendentes .nota-regra{display:none!important}
+    body.imprime-pendentes section.card{border:0}
+    body.imprime-pendentes .updated.so-tela{display:none!important}
   }
   /* v6: coluna Obs. de entrega + nota da regra */
   table.tabela-entrega td.col-just{white-space:normal;min-width:140px;font-size:.92em;color:var(--ink)}
@@ -234,6 +239,8 @@
     <h1>Indicadores <span>— Prazo de Entrega</span></h1>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
       <button id="btn-imprimir" class="btn-imprimir-icone" onclick="window.print()" title="Imprimir / Salvar PDF">🖨️</button>
+      <!-- v12: imprime SÓ a lista de pedidos pendentes (para mandar à fábrica) -->
+      <button id="btn-imprimir-pendentes" class="btn-imprimir-icone" onclick="imprimirPendentes()" title="Imprimir só os pedidos pendentes de entrega (para a fábrica)" style="font-weight:700;font-size:.8rem">🖨️ Só pendentes</button>
       <!-- v4: link que abre sem login com a foto desta tela (30 dias) -->
       <button id="btn-compartilhar" class="btn-imprimir-icone" onclick="IALinkCompartilhar({ painel:'prazo' })" title="Compartilhar link (abre sem login, vale 30 dias)">🔗</button>
       <span id="versao-topo" title="versão desta tela (a mesma do rodapé)" style="font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:600;color:var(--ink-soft);border:1px solid var(--hair);border-radius:999px;padding:1px 8px"></span>
@@ -271,7 +278,7 @@
   <p class="updated so-tela" data-nao-compartilhar><button type="button" class="btn-sair-prazo">sair</button></p>
   <p class="updated">Indicadores - Prazo de Entrega · última atualização: <span id="updated-at">—</span></p>
   <!-- VERSAO DA PAGINA: subir o numero a cada alteracao (conferir no site se o rodape mostra a mesma versao) -->
-  <p class="updated">Prazo de Entrega · versão v11 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
+  <p class="updated">Prazo de Entrega · versão v12 · criado em 23/09/26 · por <a class="autor" href="https://instagram.com/pessoaco" target="_blank" rel="noopener">@pessoaco</a></p>
 </div>
 
 <script src="https://pessoaco.github.io/Kpis/link/sessao.js?v=1"></script>
@@ -753,7 +760,7 @@ function renderEntrega(){
   else if(filtroCurvaA) baseTabela = pedidos.filter(p => p.curva_a);
   else if(filtroForaPrazo) baseTabela = realizadasFiltradas.filter(atrasou);
 
-  $('#entrega-body').innerHTML = renderAvisoSemPrazo() + renderLinhaFiltro() + renderStatsNovos(realizadasFiltradas, pendentesQtd, realizadas, pendentesValor) + renderEvolucao(realizadasFiltradas) + renderRegiao(realizadas) + renderTabela(baseTabela);
+  $('#entrega-body').innerHTML = renderAvisoSemPrazo() + renderLinhaFiltro() + renderStatsNovos(realizadasFiltradas, pendentesQtd, realizadas, pendentesValor) + renderEvolucao(realizadasFiltradas) + renderRegiao(realizadas) + '<div id="bloco-lista">' + renderTabela(baseTabela) + '</div>';
   syncPrintPageStyle();
 }
 
@@ -765,7 +772,8 @@ function syncPrintPageStyle(){
   const empLabel = empresa ? empresa : (EMPRESAS_INFO.map(e => e.nome).join(' + ') + ' (Total)');
   const perLabel = labelPeriodoAtual() || '';
   const dataTxt = $('#updated-at')?.textContent || '';
-  const cabecalho = ('Indicadores - Prazo de Entrega · ' + empLabel + ' — ' + perLabel).replace(/"/g,'\\"');
+  const soPend = document.body.classList.contains('imprime-pendentes');
+  const cabecalho = (soPend ? ('Pedidos pendentes de entrega · ' + empLabel) : ('Indicadores - Prazo de Entrega · ' + empLabel + ' — ' + perLabel)).replace(/"/g,'\\"');
   const rodape = ((dataTxt && dataTxt!=='—' ? 'atualizado ' + dataTxt + ' · ' : '') + 'por @pessoaco').replace(/"/g,'\\"');
   const el = $('#print-page-style');
   if(el) el.textContent = '@media print{ @page{ '
@@ -774,6 +782,18 @@ function syncPrintPageStyle(){
     + ' } }';
 }
 window.addEventListener('beforeprint', syncPrintPageStyle);
+
+// v12: imprime SÓ a lista de pendentes (respeita a empresa selecionada; ignora o período, igual ao card).
+function imprimirPendentes(){
+  filtroRegiao = null; filtroCurvaA = false; filtroForaPrazo = false; buscaCliente = '';
+  const inp = $('#busca-cliente'); if(inp) inp.value = '';
+  filtroSoPendentes = true;
+  renderEntrega();
+  document.body.classList.add('imprime-pendentes');
+  syncPrintPageStyle();
+  setTimeout(() => window.print(), 150);
+}
+window.addEventListener('afterprint', () => { document.body.classList.remove('imprime-pendentes'); syncPrintPageStyle(); });
 
 // Delegação de clique: região (na tabela "Entregas por Região") e o card "Pedidos Pendentes"
 // filtram a Lista completa e rolam até ela — o filtro fica até a Leidi limpar ou trocar empresa/período.
